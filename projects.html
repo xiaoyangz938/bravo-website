@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Projects — Bravo</title>
+<meta name="description" content="All Bravo projects.">
+<link rel="icon" href="assets/brand/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("bravo-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body data-page="projects">
+
+<main class="wrap">
+  <section class="home-intro" style="padding-bottom:18px">
+    <span class="label">Index</span>
+    <h1 class="display">Projects</h1>
+  </section>
+  <div class="toolbar">
+    <div class="filters" id="filters" role="group" aria-label="Filter by discipline"></div>
+    <div class="view-switch" role="group" aria-label="View">
+      <button type="button" data-v="grid" aria-pressed="true">Grid</button>
+      <button type="button" data-v="list" aria-pressed="false">List</button>
+    </div>
+  </div>
+  <div id="index" class="grid" style="padding-bottom:100px"></div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Contact — Bravo</title>
+<meta name="description" content="Contact the Bravo studio.">
+<link rel="icon" href="assets/brand/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("bravo-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body data-page="contact">
+
+<main class="wrap contact">
+  <section style="display:grid;gap:22px">
+    <span class="label">Contact</span>
+    <h1 class="display">Let’s make<br>something loud.</h1>
+    <p class="lede">Tell us about the show, the dates and the formats you need.</p>
+  </section>
+  <div class="contact-grid">
+    <div class="contact-item"><span class="label">New business &amp; general inquiries</span><span class="big">hello@BRAVO.company</span><button class="copy-btn" type="button" data-copy="hello@bravo.company">Copy address</button></div><div class="contact-item"><span class="label">Editorial illustration commissions</span><span class="big">editorial@BRAVO.company</span><button class="copy-btn" type="button" data-copy="editorial@bravo.company">Copy address</button></div><div class="contact-item"><span class="label">Job applications</span><span class="big">apply@BRAVO.company</span><button class="copy-btn" type="button" data-copy="apply@bravo.company">Copy address</button></div>
+    <div class="contact-item"><span class="label">Studio</span><span class="big">Paris, France</span><span class="label" style="text-transform:none;letter-spacing:0">Visits by appointment</span></div>
+  </div>
+  <form class="form" id="brief" novalidate>
+    <span class="label">Project brief</span>
+    <label for="f-name">Name<input id="f-name" name="name" autocomplete="name"></label>
+    <label for="f-mail">Email<input id="f-mail" name="email" type="email" autocomplete="email"></label>
+    <label for="f-type">Project<select id="f-type" name="type"><option>Tour or concert poster</option><option>Digital campaign</option><option>Event identity</option><option>Something else</option></select></label>
+    <label for="f-msg">Message<textarea id="f-msg" name="message"></textarea></label>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit">Send brief</button><span class="note" id="brief-note">Demo form: it still needs to be connected to an email service.</span></div>
+  </form>
+</main>
+<script>document.getElementById("brief").addEventListener("submit",function(e){e.preventDefault();document.getElementById("brief-note").textContent="Thank you. (Demo: no message was sent.)";});</script>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
