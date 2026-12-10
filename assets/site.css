@@ -762,3 +762,29 @@ body::before {
   .site-header .nav { gap: 12px; }
   .site-header .logo-lockup { width: 64px; }
 }
+
+/* ---------- unified centre alignment (all pages) ---------- */
+.home-intro, .contact > section:first-child { justify-items: center; text-align: center; }
+.home-intro .lede, .contact .lede { margin-inline: auto; }
+.toolbar { flex-direction: column; align-items: center; gap: 14px; }
+.facets, .facet-panel, .active-filters { justify-content: center; }
+.active-filters { text-align: center; }
+.card-meta { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.card > .card-sub, .card-tags { justify-content: center; text-align: center; }
+.related-head, .contrib-head { justify-content: center; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.contrib-body { text-align: center; }
+.did { justify-items: center; }
+.credits > .label { display: block; text-align: center; }
+.credits-grid { text-align: center; }
+.contact-grid { text-align: center; }
+.contact-item { justify-items: center; }
+.form { margin-inline: auto; width: 100%; }
+.form > .label { text-align: center; }
+.form > div:last-child { justify-content: center; }
+.journal-list .entry { text-align: left; }
+.site-footer .wrap { justify-items: center; text-align: center; }
+.foot-word { margin-inline: auto; }
+.socials, .foot-base { justify-content: center; }
+.foot-grid { width: 100%; }
+.contact-item .copy-btn { justify-self: center; }
+.form label { text-align: center; }

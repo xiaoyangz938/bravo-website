@@ -98,6 +98,16 @@
     '<button class="theme-toggle" type="button" aria-label="Basculer thème clair / sombre"></button></nav></div>';
   document.body.insertBefore(header, document.body.firstChild);
 
+  /* scroll memory: every page (and every project hash, every filter set) remembers where the visitor was */
+  try { history.scrollRestoration = "manual"; } catch (e) {}
+  function posKey() { return "bravo-pos:" + location.pathname + location.search + location.hash; }
+  function savePos() { try { sessionStorage.setItem(posKey(), String(Math.round(scrollY))); } catch (e) {} }
+  function savedPos() { try { return +sessionStorage.getItem(posKey()) || 0; } catch (e) { return 0; } }
+  var saveT;
+  addEventListener("scroll", function () { clearTimeout(saveT); saveT = setTimeout(savePos, 100); }, { passive: true });
+  addEventListener("pagehide", savePos);
+  document.addEventListener("click", function (e) { if (e.target.closest("a")) savePos(); }, true);
+
   /* back button on every page except home: previous page if it was on this site, otherwise the parent page */
   if (page !== "home") {
     var parent = page === "project" ? "projects.html" : "index.html";
@@ -107,7 +117,7 @@
     left.querySelector(".back").addEventListener("click", function (e) {
       var internal = false;
       try { internal = document.referrer && new URL(document.referrer).origin === location.origin; } catch (er) {}
-      if (internal && history.length > 1) { e.preventDefault(); e.stopPropagation(); history.back(); }
+      if ((internal || window.__bravoHashNavs) && history.length > 1) { e.preventDefault(); e.stopPropagation(); history.back(); }
     }, true);
   }
 
@@ -367,15 +377,24 @@
       var html = introBlock(p) + contribution(p) +
         '<section class="formats"><div class="contrib-head"><span class="label">Formats delivered</span><span class="label">' + formatsOf(p).length + " formats, " + p.imgs.length + " visuals</span></div>" +
         '<div class="case">' + rows.map(function (r) {
-          return '<div class="reveal row' + (r.length === 1 && !r.pad ? " full" : "") + '">' + r.map(function (im) { return '<div class="cell" style="flex:' + ratio(im).toFixed(4) + '">' + frame(im) + "</div>"; }).join("") +
-            (r.pad ? '<div class="cell" style="flex:' + r.pad.toFixed(4) + '" aria-hidden="true"></div>' : "") + "</div>";
+          return '<div class="reveal row' + (r.length === 1 && !r.pad ? " full" : "") + '">' + (r.pad ? '<div class="cell" style="flex:' + (r.pad / 2).toFixed(4) + '" aria-hidden="true"></div>' : "") + r.map(function (im) { return '<div class="cell" style="flex:' + ratio(im).toFixed(4) + '">' + frame(im) + "</div>"; }).join("") +
+            (r.pad ? '<div class="cell" style="flex:' + (r.pad / 2).toFixed(4) + '" aria-hidden="true"></div>' : "") + "</div>";
         }).join("") + "</div>" +
         '<p class="caption">' + esc(p.caption) + "</p></section>" +
         creditsBlock(p) + relatedBlock(p);
       $("#project").innerHTML = html;
-      scrollTo(0, 0);
+      landProject();
       wireRail();
       wireReveal();
+    }
+    /* a click on another project goes to the top; Back / Forward lands where the visitor was */
+    var hashNavs = 0, fwdClick = false, firstRender = true;
+    document.addEventListener("click", function (e) { var a = e.target.closest('a[href^="project.html#"]'); if (a) fwdClick = true; }, true);
+    function landProject() {
+      if (firstRender) { firstRender = false; return; } /* initial load is handled by the page-wide restore */
+      var y = fwdClick ? 0 : savedPos(); fwdClick = false;
+      scrollTo(0, y);
+      requestAnimationFrame(function () { scrollTo(0, y); });
     }
     var renderProject = function () {
       var slug = (location.hash || "").replace("#", "") || P[0].slug;
@@ -427,14 +446,14 @@
       html += relatedBlock(p);
 
       $("#project").innerHTML = html;
-      scrollTo(0, 0);
+      landProject();
       wireGate();
       wireRail();
       wireReveal();
       if (window.__bravoStatements) window.__bravoStatements();
       if (window.__bravoKinetic) window.__bravoKinetic();
     };
-    addEventListener("hashchange", renderProject);
+    addEventListener("hashchange", function () { hashNavs++; window.__bravoHashNavs = hashNavs; renderProject(); });
     renderProject();
   }
 
@@ -553,6 +572,17 @@
     setTimeout(function () { location.href = href; }, 420);
   });
   addEventListener("pageshow", function () { curtain.classList.remove("in"); });
+
+  /* came back (browser Back or our Back button): return to the remembered position */
+  var navEntry = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+  if (navEntry && navEntry.type === "back_forward") {
+    var backY = savedPos();
+    if (backY) {
+      scrollTo(0, backY);
+      requestAnimationFrame(function () { scrollTo(0, backY); });
+      addEventListener("load", function () { if (Math.abs(scrollY - backY) > 4) scrollTo(0, backY); });
+    }
+  }
 
   /* copy buttons (contact) */
   document.addEventListener("click", function (e) {
