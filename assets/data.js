@@ -1,10 +1,14 @@
-/* Bravo — projects. imgs: [file, w, h, format] */
+/* Bravo — projects. One record per project feeds Projects, project pages and Journal.
+   imgs: [file, w, h, format]
+   tier: "case" (full case study) | "project" (simple presentation)
+   did: what BRAVO delivered on the project (functions / deliverables)
+   credits: artists, production (only promoters whose logo is printed on the posters) */
 window.BRAVO_PROJECTS = [
  {
   "slug": "gemgeneve-2026",
   "title": "GemGenève 2026",
   "client": "GemGenève",
-  "sub": "International Gem & Jewellery Show · 10ᵉ édition",
+  "sub": "International Gem & Jewellery Show, 10ᵉ édition",
   "city": "Genève",
   "year": "2026",
   "sector": "Salon international",
@@ -89,19 +93,37 @@ window.BRAVO_PROJECTS = [
    ]
   ],
   "venue": "Palexpo, Genève",
-  "intro": "For its tenth edition, GemGenève needed one voice that could work from a 20×30 poster to the entrance of the show. We built the campaign around the show’s own idea, shaping matter and enhancing beauty, and carried it through signage, the printed programme, floor maps and the catalogue.",
-  "body": "The key visual pairs a cut-stone ring with a deep blue line drawing, so the same image reads as a jewel up close and as a pattern from across the hall. On site, the system scales from the welcome arch and escalator screens to folded floor plans that visitors keep in a pocket. Every piece shares one grid, one blue and one typeface, so a buyer who saw the poster in spring recognises the entrance on day one.",
+  "intro": "For its tenth edition, GemGenève needed one voice that could work from a 20×30 poster to the entrance of the show. We carried the show’s own idea, shaping matter and enhancing beauty, through signage, the printed programme, floor maps and the catalogue.",
+  "body": "The edition’s visual pairs a cut-stone ring with a deep blue line drawing, so the same image reads as a jewel up close and as a pattern from across the hall. On site, we scaled it from the welcome arch and escalator screens to folded floor plans that visitors keep in a pocket. Every piece shares one grid, one blue and one typeface, so a buyer who saw the poster in spring recognises the entrance on day one.",
   "caption": "Catalogue, signage and printed programme, GemGenève 2026",
   "journal": "Tenth edition identity for the international gem and jewellery show: poster, signage, programme and catalogue.",
   "fx": "weight",
   "color": "#2B4C9B",
-  "colorFg": "#F4E4C6"
+  "colorFg": "#F4E4C6",
+  "tier": "case",
+  "industry": "Exhibitions & trade shows",
+  "expertise": [
+   "Event identity",
+   "Signage & wayfinding",
+   "Print & press"
+  ],
+  "credits": {
+   "artists": [],
+   "production": [
+    "GemGenève"
+   ]
+  },
+  "did": [
+   "Roll-out of the 10th-edition visual from poster to venue",
+   "Signage, welcome arch and escalator screens",
+   "Printed programme, floor maps and catalogue"
+  ]
  },
  {
   "slug": "rock-en-seine-2025",
   "title": "Rock en Seine 2025",
   "client": "Rock en Seine",
-  "sub": "Domaine national de Saint-Cloud · 20 → 24 août 2025",
+  "sub": "Domaine national de Saint-Cloud, 20 → 24 août 2025",
   "city": "Saint-Cloud",
   "year": "2025",
   "sector": "Festival",
@@ -113,8 +135,8 @@ window.BRAVO_PROJECTS = [
   ],
   "statement": "Saint-Cloud, 20 → 24 août 2025",
   "venue": "Domaine national de Saint-Cloud",
-  "intro": "Five days in the park of Saint-Cloud. For Rock en Seine 2025 we built a festival world that works on a lineup poster, on a banner hanging between the trees and on a phone screen.",
-  "body": "The key visual is a psychedelic mask in orange, teal and gold, drawn to hold its own at the size of a stage banner. Around it we built a kit: day-by-day artist posters with a coloured halo, a Food Band identity with its own checkerboard, and site maps for the walls of the park. At night, the same orange carries the festival from the entrance to the last set.",
+  "intro": "Five days in the park of Saint-Cloud. Starting from the festival’s 2025 key visual, we rolled Rock en Seine out on the lineup poster, on banners hanging between the trees and on phone screens.",
+  "body": "The psychedelic mask in orange, teal and gold is the festival’s own key visual. Our job was to make it hold at every size. Around it we built a kit: day-by-day artist posters with a coloured halo, a Food Band identity with its own checkerboard, and site maps for the walls of the park. At night, the same orange carries the festival from the entrance to the last set.",
   "caption": "Lineup, Food Band, site map and artist posters",
   "journal": "Festival identity for Rock en Seine 2025: lineup, artist posters, Food Band and on-site signage.",
   "imgs": [
@@ -163,13 +185,35 @@ window.BRAVO_PROJECTS = [
   ],
   "fx": "wave",
   "color": "#1E6E74",
-  "colorFg": "#F4E4C6"
+  "colorFg": "#F4E4C6",
+  "tier": "case",
+  "industry": "Music & live",
+  "expertise": [
+   "Campaign roll-out",
+   "Poster design",
+   "Signage & wayfinding",
+   "Social media formats"
+  ],
+  "credits": {
+   "artists": [
+    "Suki Waterhouse"
+   ],
+   "production": [
+    "Rock en Seine"
+   ]
+  },
+  "did": [
+   "Lineup poster and day-by-day artist posters",
+   "Food Band identity",
+   "Site maps and on-site signage",
+   "Social formats"
+  ]
  },
  {
   "slug": "rock-en-seine-2026",
   "title": "Rock en Seine 2026",
   "client": "Rock en Seine",
-  "sub": "Domaine national de Saint-Cloud · 26 → 30 août 2026",
+  "sub": "Domaine national de Saint-Cloud, 26 → 30 août 2026",
   "city": "Saint-Cloud",
   "year": "2026",
   "sector": "Festival",
@@ -181,7 +225,7 @@ window.BRAVO_PROJECTS = [
   ],
   "statement": "26 → 30 août 2026, Saint-Cloud",
   "venue": "Domaine national de Saint-Cloud",
-  "intro": "For 2026, Rock en Seine moved to a softer, sunnier world: a pastel park, hot-air balloons and a purple frame around every artist. We designed the lineup, the daily artist posters and a Christmas ticket campaign.",
+  "intro": "For 2026, Rock en Seine moved to a softer, sunnier world: a pastel park, hot-air balloons and a purple frame around every artist. Working from the festival’s key visual, we produced the lineup, the daily artist posters and a Christmas ticket campaign.",
   "body": "For Christmas, the festival sold tickets as gifts. We turned each headliner into a postcard, with a line that plays on their own songs, ready to be signed and slipped under the tree. The same frame then carries every artist poster, from Tyler, The Creator on Wednesday to Deftones, Turnstile and Amyl and the Sniffers on Saturday.",
   "caption": "Lineup, artist posters and Christmas postcards",
   "journal": "Rock en Seine 2026: lineup, daily artist posters and a Christmas postcard campaign for gift tickets.",
@@ -249,13 +293,38 @@ window.BRAVO_PROJECTS = [
   ],
   "fx": "bounce",
   "color": "#6A3FC9",
-  "colorFg": "#F4E4C6"
+  "colorFg": "#F4E4C6",
+  "tier": "case",
+  "industry": "Music & live",
+  "expertise": [
+   "Campaign roll-out",
+   "Poster design",
+   "Social media formats"
+  ],
+  "credits": {
+   "artists": [
+    "Tyler, The Creator",
+    "Deftones",
+    "Turnstile",
+    "Amyl and the Sniffers",
+    "Nick Cave",
+    "Miki"
+   ],
+   "production": [
+    "Rock en Seine"
+   ]
+  },
+  "did": [
+   "Lineup and daily artist posters",
+   "Christmas gift-ticket postcards",
+   "Street posters and social formats"
+  ]
  },
  {
   "slug": "black-stone-cherry",
   "title": "Black Stone Cherry × Ayron Jones",
   "client": "Black Stone Cherry",
-  "sub": "Screamin' at the Sky Tour · L'Olympia, 6 novembre 2024",
+  "sub": "Screamin' at the Sky Tour, L'Olympia, 6 novembre 2024",
   "city": "Paris",
   "year": "2024",
   "sector": "Concert",
@@ -304,13 +373,34 @@ window.BRAVO_PROJECTS = [
   "journal": "Double-bill campaign for L’Olympia: poster, social formats and a Rock & Folk press ad.",
   "fx": "split",
   "color": "#22304D",
-  "colorFg": "#F4E4C6"
+  "colorFg": "#F4E4C6",
+  "tier": "project",
+  "industry": "Music & live",
+  "expertise": [
+   "Poster design",
+   "Social media formats",
+   "Print & press"
+  ],
+  "credits": {
+   "artists": [
+    "Black Stone Cherry",
+    "Ayron Jones"
+   ],
+   "production": [
+    "Gérard Drouot Productions"
+   ]
+  },
+  "did": [
+   "Double-bill 20×30 poster",
+   "Meta and Facebook event formats",
+   "Rock & Folk press ad"
+  ]
  },
  {
   "slug": "bryan-adams-2026",
   "title": "Bryan Adams",
   "client": "Bryan Adams",
-  "sub": "Roll with the Punches · Lyon, Nantes, Paris",
+  "sub": "Roll with the Punches, Lyon, Nantes, Paris",
   "city": "Tournée France",
   "year": "2026",
   "sector": "Tournée",
@@ -378,13 +468,36 @@ window.BRAVO_PROJECTS = [
   "journal": "Tour campaign for Roll with the Punches across Lyon, Nantes and Paris, from social formats to an 8 m² billboard.",
   "fx": "stretch",
   "color": "#CFC3CC",
-  "colorFg": "#292418"
+  "colorFg": "#292418",
+  "tier": "case",
+  "industry": "Music & live",
+  "expertise": [
+   "Poster design",
+   "Large-format print",
+   "Social media formats",
+   "Print & press"
+  ],
+  "credits": {
+   "artists": [
+    "Bryan Adams"
+   ],
+   "production": [
+    "Gérard Drouot Productions",
+    "K Production"
+   ]
+  },
+  "did": [
+   "City posters for Nantes and Paris",
+   "2 m² metro panels and 8 m² billboard",
+   "Meta formats and Facebook event",
+   "Rock & Folk press ad"
+  ]
  },
  {
   "slug": "theodora-2026",
   "title": "Theodora",
   "client": "Theodora",
-  "sub": "Tournée 2025–2026 · Zénith Nantes complet",
+  "sub": "Tournée 2025–2026, Zénith Nantes complet",
   "city": "Tournée France",
   "year": "2026",
   "sector": "Tournée",
@@ -433,13 +546,33 @@ window.BRAVO_PROJECTS = [
   "journal": "Tour visuals and TV spot frame, including the sold-out update for two nights at Zénith Nantes.",
   "fx": "scatter",
   "color": "#E0408A",
-  "colorFg": "#292418"
+  "colorFg": "#292418",
+  "tier": "project",
+  "industry": "Music & live",
+  "expertise": [
+   "Campaign roll-out",
+   "Social media formats",
+   "Motion & video"
+  ],
+  "credits": {
+   "artists": [
+    "Theodora"
+   ],
+   "production": [
+    "AEG Presents"
+   ]
+  },
+  "did": [
+   "Tour poster layout and city updates",
+   "Sold-out (COMPLET) versions",
+   "16:9 frame for the TV spot"
+  ]
  },
  {
   "slug": "tyler-the-creator-2025",
   "title": "Tyler, The Creator",
   "client": "Tyler, The Creator",
-  "sub": "Chromakopia: The World Tour · Accor Arena, 27 avril 2025",
+  "sub": "Chromakopia: The World Tour, Accor Arena, 27 avril 2025",
   "city": "Paris",
   "year": "2025",
   "sector": "Concert",
@@ -476,13 +609,32 @@ window.BRAVO_PROJECTS = [
   "journal": "French campaign for Chromakopia: The World Tour at Accor Arena, from poster to native ads.",
   "fx": "skew",
   "color": "#138A3E",
-  "colorFg": "#292418"
+  "colorFg": "#292418",
+  "tier": "project",
+  "industry": "Music & live",
+  "expertise": [
+   "Campaign roll-out",
+   "Social media formats"
+  ],
+  "credits": {
+   "artists": [
+    "Tyler, The Creator"
+   ],
+   "production": [
+    "AEG Presents"
+   ]
+  },
+  "did": [
+   "French 20×30 poster",
+   "Ticketing banners",
+   "Native ads"
+  ]
  },
  {
   "slug": "veronique-sanson-2024",
   "title": "Véronique Sanson",
   "client": "Véronique Sanson",
-  "sub": "Hasta Luego · Grand Rex, Zénith Nantes, Dijon, Bordeaux",
+  "sub": "Hasta Luego, Grand Rex, Zénith Nantes, Dijon, Bordeaux",
   "city": "Tournée France",
   "year": "2024",
   "sector": "Tournée",
@@ -549,13 +701,33 @@ window.BRAVO_PROJECTS = [
   "journal": "Hasta Luego tour campaign: 12 m² boards, metro panels, street posters and flyers across France.",
   "fx": "track",
   "color": "#1E2A78",
-  "colorFg": "#F4E4C6"
+  "colorFg": "#F4E4C6",
+  "tier": "case",
+  "industry": "Music & live",
+  "expertise": [
+   "Poster design",
+   "Large-format print",
+   "Print & press"
+  ],
+  "credits": {
+   "artists": [
+    "Véronique Sanson"
+   ],
+   "production": [
+    "Caramba"
+   ]
+  },
+  "did": [
+   "Tour poster and city date blocks",
+   "12 m² roadside boards and 2 m² metro panels",
+   "Street posters and A6 flyer"
+  ]
  },
  {
   "slug": "harlem-globetrotters-2027",
   "title": "Harlem Globetrotters",
   "client": "Harlem Globetrotters",
-  "sub": "Rivalry Tour · Tournée 2027",
+  "sub": "Rivalry Tour, Tournée 2027",
   "city": "Tournée France",
   "year": "2027",
   "sector": "Spectacle sportif",
@@ -610,7 +782,25 @@ window.BRAVO_PROJECTS = [
   "journal": "Rivalry Tour key visual, built to close a video in four ratios and run across social formats.",
   "fx": "rotate",
   "color": "#C8102E",
-  "colorFg": "#F4E4C6"
+  "colorFg": "#F4E4C6",
+  "tier": "project",
+  "industry": "Sport entertainment",
+  "expertise": [
+   "Key visual",
+   "Motion & video",
+   "Social media formats"
+  ],
+  "credits": {
+   "artists": [
+    "Harlem Globetrotters"
+   ],
+   "production": []
+  },
+  "did": [
+   "Rivalry Tour visual for posters and screens",
+   "End frames for 1:1, 4:5, 9:16 and 16:9 video",
+   "Posts and stories"
+  ]
  },
  {
   "slug": "keziah-jones-2026",
@@ -671,7 +861,27 @@ window.BRAVO_PROJECTS = [
   "journal": "Tour campaign for 2026–27: poster, animated story, carousel and event visuals.",
   "fx": "wave",
   "color": "#8FD3BE",
-  "colorFg": "#292418"
+  "colorFg": "#292418",
+  "tier": "project",
+  "industry": "Music & live",
+  "expertise": [
+   "Poster design",
+   "Social media formats",
+   "Motion & video"
+  ],
+  "credits": {
+   "artists": [
+    "Keziah Jones"
+   ],
+   "production": [
+    "Caramba"
+   ]
+  },
+  "did": [
+   "20×30 tour poster",
+   "Animated 9:16 story",
+   "Carousel, link visual and event cover"
+  ]
  },
  {
   "slug": "richard-ashcroft-2026",
@@ -719,7 +929,25 @@ window.BRAVO_PROJECTS = [
   "journal": "Campaign for one night at Zénith Paris – La Villette on 24 June 2026.",
   "fx": "stretch",
   "color": "#1F4A6B",
-  "colorFg": "#F4E4C6"
+  "colorFg": "#F4E4C6",
+  "tier": "project",
+  "industry": "Music & live",
+  "expertise": [
+   "Poster design",
+   "Social media formats"
+  ],
+  "credits": {
+   "artists": [
+    "Richard Ashcroft"
+   ],
+   "production": [
+    "Gérard Drouot Productions"
+   ]
+  },
+  "did": [
+   "20×30 poster",
+   "Post, story and X card"
+  ]
  },
  {
   "slug": "cypress-hill-2026",
@@ -761,13 +989,32 @@ window.BRAVO_PROJECTS = [
   "journal": "Campaign for Cypress Hill at Accor Arena on 18 June 2026.",
   "fx": "scatter",
   "color": "#B5121B",
-  "colorFg": "#F4E4C6"
+  "colorFg": "#F4E4C6",
+  "tier": "project",
+  "industry": "Music & live",
+  "expertise": [
+   "Poster design",
+   "Social media formats"
+  ],
+  "credits": {
+   "artists": [
+    "Cypress Hill"
+   ],
+   "production": [
+    "AEG Presents"
+   ]
+  },
+  "did": [
+   "20×30 poster",
+   "Facebook event cover",
+   "9:16 story"
+  ]
  },
  {
   "slug": "deftones-2026",
   "title": "Deftones",
   "client": "Deftones",
-  "sub": "EU / UK Tour 2026 · Adidas Arena, 29 janvier",
+  "sub": "EU / UK Tour 2026, Adidas Arena, 29 janvier",
   "city": "Paris",
   "year": "2026",
   "sector": "Concert",
@@ -809,7 +1056,26 @@ window.BRAVO_PROJECTS = [
   "journal": "Paris date of the EU / UK tour at Adidas Arena, including the sold-out update.",
   "fx": "track",
   "color": "#151515",
-  "colorFg": "#F4E4C6"
+  "colorFg": "#F4E4C6",
+  "tier": "project",
+  "industry": "Music & live",
+  "expertise": [
+   "Campaign roll-out",
+   "Social media formats"
+  ],
+  "credits": {
+   "artists": [
+    "Deftones"
+   ],
+   "production": [
+    "AEG Presents"
+   ]
+  },
+  "did": [
+   "Paris 20×30 poster",
+   "Meta formats in 4:5, 3:4 and 9:16",
+   "Sold-out (COMPLET) update"
+  ]
  },
  {
   "slug": "keren-ann-2026",
@@ -869,13 +1135,32 @@ window.BRAVO_PROJECTS = [
   "journal": "Amour Tour 2026: two visual directions with the full tour list for social formats.",
   "fx": "weight",
   "color": "#F2A7B8",
-  "colorFg": "#292418"
+  "colorFg": "#292418",
+  "tier": "project",
+  "industry": "Music & live",
+  "expertise": [
+   "Poster design",
+   "Social media formats"
+  ],
+  "credits": {
+   "artists": [
+    "Keren Ann"
+   ],
+   "production": [
+    "Caramba"
+   ]
+  },
+  "did": [
+   "Two visual directions",
+   "Full tour list layout",
+   "3:4 and 9:16 Meta formats"
+  ]
  },
  {
   "slug": "lusaint-2026",
   "title": "Lusaint",
   "client": "Lusaint",
-  "sub": "Tournée octobre 2026 · Chambéry, Montereau, Sélestat, Vierzon",
+  "sub": "Tournée octobre 2026, Chambéry, Montereau, Sélestat, Vierzon",
   "city": "Tournée France",
   "year": "2026",
   "sector": "Tournée",
@@ -936,14 +1221,33 @@ window.BRAVO_PROJECTS = [
   "journal": "October 2026 tour in Chambéry, Montereau, Sélestat and Vierzon: posters, social formats and emailing.",
   "fx": "split",
   "color": "#5A1A1E",
-  "colorFg": "#F4E4C6"
+  "colorFg": "#F4E4C6",
+  "tier": "case",
+  "industry": "Music & live",
+  "expertise": [
+   "Poster design",
+   "Social media formats"
+  ],
+  "credits": {
+   "artists": [
+    "Lusaint"
+   ],
+   "production": [
+    "Gérard Drouot Productions"
+   ]
+  },
+  "did": [
+   "New colour direction for the October tour",
+   "20×30 tour poster and street posters",
+   "Meta formats, emailing header and event visuals"
+  ]
  },
  {
   "slug": "lusaint-2024",
   "title": "Lusaint",
   "client": "Lusaint",
-  "sub": "En concert · L'Archipel Paris, Le Ferrailleur Nantes",
-  "city": "Paris · Nantes",
+  "sub": "En concert, L'Archipel Paris, Le Ferrailleur Nantes",
+  "city": "Paris, Nantes",
   "year": "2024",
   "sector": "Concert",
   "disc": [
@@ -1009,13 +1313,32 @@ window.BRAVO_PROJECTS = [
   "journal": "Concerts in Paris and Nantes: city posters, social formats and showcase e-cards.",
   "fx": "track",
   "color": "#1A1A1A",
-  "colorFg": "#F4E4C6"
+  "colorFg": "#F4E4C6",
+  "tier": "project",
+  "industry": "Music & live",
+  "expertise": [
+   "Poster design",
+   "Social media formats"
+  ],
+  "credits": {
+   "artists": [
+    "Lusaint"
+   ],
+   "production": [
+    "Gérard Drouot Productions"
+   ]
+  },
+  "did": [
+   "Paris and Nantes posters",
+   "Tour posts and Facebook event covers",
+   "Showcase e-cards"
+  ]
  },
  {
   "slug": "axelle-red-2027",
   "title": "Axelle Red",
   "client": "Axelle Red",
-  "sub": "L'Olympia · 2027",
+  "sub": "L'Olympia, 2027",
   "city": "Paris",
   "year": "2027",
   "sector": "Concert",
@@ -1064,7 +1387,24 @@ window.BRAVO_PROJECTS = [
   "journal": "Work in progress: yellow campaign for L’Olympia 2027, from 40×60 poster to ticketing.",
   "fx": "stretch",
   "color": "#F5C400",
-  "colorFg": "#292418"
+  "colorFg": "#292418",
+  "tier": "project",
+  "industry": "Music & live",
+  "expertise": [
+   "Poster design",
+   "Social media formats"
+  ],
+  "credits": {
+   "artists": [
+    "Axelle Red"
+   ],
+   "production": []
+  },
+  "did": [
+   "40×60 poster drafts",
+   "9:16 story for L’Olympia",
+   "Ticketing banner"
+  ]
  }
 ];
 

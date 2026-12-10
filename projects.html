@@ -19,14 +19,17 @@
   <section class="home-intro" style="padding-bottom:18px">
     <span class="label">Index</span>
     <h1 class="display">Projects</h1>
+    <p class="lede">Posters, tour campaigns, social formats and print for concerts, tours and festivals. Filter by artist, event type, expertise, format or production company.</p>
   </section>
   <div class="toolbar">
-    <div class="filters" id="filters" role="group" aria-label="Filter by discipline"></div>
+    <div class="facets" id="facets" role="group" aria-label="Filter projects"></div>
     <div class="view-switch" role="group" aria-label="View">
       <button type="button" data-v="grid" aria-pressed="true">Grid</button>
       <button type="button" data-v="list" aria-pressed="false">List</button>
     </div>
   </div>
+  <div class="facet-panel" id="facet-panel" hidden></div>
+  <div class="active-filters" id="active" aria-live="polite"></div>
   <div id="index" class="grid" style="padding-bottom:100px"></div>
 </main>
 <script src="assets/data.js"></script>

@@ -40,6 +40,51 @@
       (img[3] ? '<span class="fmt">' + esc(img[3]) + "</span>" : "") + "</figure>";
   }
 
+  /* ---------- portfolio model: tiers, what BRAVO did, credits, cross-filter facets ---------- */
+  var TIERS = { "case": "Case study", "project": "Project" };
+  var EVENT = { "Concert": "Concert", "Tournée": "Tour", "Festival": "Festival", "Salon international": "Trade show", "Spectacle sportif": "Live sport show" };
+  var NOT_FORMAT = { "Photo sur site": 1, "Mockup": 1, "Stand GemGenève": 1 };
+  function uniq(a) { return a.filter(function (v, k) { return v && a.indexOf(v) === k; }); }
+  function formatsOf(p) { return uniq(p.imgs.map(function (im) { return im[3]; }).filter(function (f) { return !NOT_FORMAT[f]; })); }
+  function cred(p, k) { return (p.credits && p.credits[k]) || []; }
+  function tierOf(p) { return p.tier === "case" ? "case" : "project"; }
+  function eventOf(p) { return EVENT[p.sector] || p.sector; }
+  var FACETS = [
+    ["artist", "Artist", function (p) { return cred(p, "artists"); }],
+    ["event", "Event type", function (p) { return [eventOf(p)]; }],
+    ["expertise", "Expertise", function (p) { return p.expertise || []; }],
+    ["format", "Format", formatsOf],
+    ["production", "Production", function (p) { return cred(p, "production"); }],
+    ["type", "Case study / project", function (p) { return [TIERS[tierOf(p)]]; }],
+    ["year", "Year", function (p) { return [p.year]; }]
+  ];
+  function filterHref(key, val) { return "projects.html?" + key + "=" + encodeURIComponent(val); }
+  function linkList(key, vals) {
+    return vals.map(function (v) { return '<a class="xlink" href="' + filterHref(key, v) + '">' + esc(v) + "</a>"; }).join("<br>");
+  }
+
+  /* "What BRAVO did": deliverables and expertise, shared by case studies and simple project pages */
+  function contribution(p) {
+    var f = formatsOf(p);
+    return '<section class="contrib reveal"><div class="contrib-head"><span class="label">What BRAVO did</span></div>' +
+      '<div class="contrib-body"><div><ul class="did">' + (p.did || []).map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul></div>" +
+      '<div><span class="label">Expertise</span><p>' + linkList("expertise", p.expertise || []) + "</p></div>" +
+      '<div><span class="label">' + f.length + " formats</span><p>" + linkList("format", f) + "</p></div></div></section>";
+  }
+
+  /* credits: artists and production first; empty fields are left out */
+  function creditsBlock(p) {
+    var arts = cred(p, "artists"), prod = cred(p, "production");
+    var cells = [
+      [arts.length > 1 ? "Artists" : "Artist", arts.length ? linkList("artist", arts) : ""],
+      ["Production", prod.length ? linkList("production", prod) : ""],
+      ["Event", '<a class="xlink" href="' + filterHref("event", eventOf(p)) + '">' + esc(eventOf(p)) + "</a><br>" + esc(p.sub)],
+      ["Venue", esc(p.venue)]
+    ].filter(function (x) { return x[1]; });
+    return '<section class="credits"><span class="label">Project credits</span><dl class="credits-grid">' +
+      cells.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + x[1] + "</dd></div>"; }).join("") + "</dl></section>";
+  }
+
   /* ---------- shared chrome ---------- */
   var SPK_ON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
   var SPK_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
@@ -49,9 +94,32 @@
   header.innerHTML = '<div class="wrap"><a class="logo" href="index.html" aria-label="Bravo, accueil"><span class="logo-lockup"></span></a>' +
     '<nav class="nav" aria-label="Navigation principale">' + NAV.map(function (n) {
       return '<a class="nav-' + n[2] + '" href="' + n[0] + '"' + (page === n[2] || (page === "project" && n[2] === "projects") ? ' aria-current="page"' : "") + ">" + n[1] + "</a>";
-    }).join("") + '<button class="hdr-sound" type="button" id="hdr-sound" hidden aria-pressed="false" aria-label="Sound"><span class="ico-on">' + SPK_ON + '</span><span class="ico-off">' + SPK_OFF + '</span></button>' +
+    }).join("") + '<button class="hdr-sound" type="button" id="hdr-sound" aria-pressed="false" aria-label="Sound"><span class="ico-on">' + SPK_ON + '</span><span class="ico-off">' + SPK_OFF + '</span></button>' +
     '<button class="theme-toggle" type="button" aria-label="Basculer thème clair / sombre"></button></nav></div>';
   document.body.insertBefore(header, document.body.firstChild);
+
+  /* scroll memory: every page (and every project hash, every filter set) remembers where the visitor was */
+  try { history.scrollRestoration = "manual"; } catch (e) {}
+  function posKey() { return "bravo-pos:" + location.pathname + location.search + location.hash; }
+  function savePos() { try { sessionStorage.setItem(posKey(), String(Math.round(scrollY))); } catch (e) {} }
+  function savedPos() { try { return +sessionStorage.getItem(posKey()) || 0; } catch (e) { return 0; } }
+  var saveT;
+  addEventListener("scroll", function () { clearTimeout(saveT); saveT = setTimeout(savePos, 100); }, { passive: true });
+  addEventListener("pagehide", savePos);
+  document.addEventListener("click", function (e) { if (e.target.closest("a")) savePos(); }, true);
+
+  /* back button on every page except home: previous page if it was on this site, otherwise the parent page */
+  if (page !== "home") {
+    var parent = page === "project" ? "projects.html" : "index.html";
+    var logo = header.querySelector(".logo"), left = document.createElement("div");
+    left.className = "hdr-left"; logo.parentNode.insertBefore(left, logo); left.appendChild(logo);
+    left.insertAdjacentHTML("beforeend", '<a class="back" href="' + parent + '" aria-label="Back to the previous page"><span aria-hidden="true">←</span> Back</a>');
+    left.querySelector(".back").addEventListener("click", function (e) {
+      var internal = false;
+      try { internal = document.referrer && new URL(document.referrer).origin === location.origin; } catch (er) {}
+      if ((internal || window.__bravoHashNavs) && history.length > 1) { e.preventDefault(); e.stopPropagation(); history.back(); }
+    }, true);
+  }
 
   var footer = document.createElement("footer");
   footer.className = "site-footer";
@@ -90,17 +158,13 @@
     opts = opts || {};
     var img = p.imgs[opts.imgIndex || 0];
     return '<a class="card ' + (cls || "") + '" href="project.html#' + p.slug + '" data-slug="' + p.slug + '">' +
-      '<div style="position:relative">' + (opts.pill ? '<span class="pill">Project ' + num(idx(p)) + "</span>" : "") +
+      '<div style="position:relative">' + (opts.pill ? '<span class="pill">' + TIERS[tierOf(p)] + " " + num(idx(p)) + "</span>" : "") +
       frame(img, "", opts.eager).replace("zoomable", "") + "</div>" +
       '<div class="card-meta"><span class="card-title">' + esc(p.title) + '</span><span class="card-sub">' + esc(p.year) + "</span></div>" +
-      '<div class="card-sub">' + esc(p.disc.join(" · ")) + "</div></a>";
+      '<div class="card-sub card-tags"><span>' + esc(eventOf(p)) + "</span><span>" + esc(p.sector === "Festival" ? p.client : (cred(p, "artists")[0] || p.client)) + "</span></div></a>";
   }
 
-  var GATE = '<div class="gate" id="gate"><div class="gate-card">' +
-    '<div class="gate-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
-    '<p class="gate-text">This project is designed<br>to be experienced with music.</p>' +
-    '<button class="btn" type="button" id="enter">Enter with sound</button>' +
-    '<button class="gate-quiet" type="button" id="enter-quiet">or continue without sound</button></div></div>';
+  var GATE = ""; /* sound is offered once per visitor by a small prompt, not over the hero (see wireSound) */
   function cellOf(im) { return '<div class="cell" style="flex:' + ratio(im).toFixed(4) + '">' + frame(im) + "</div>"; }
   function statementCell(text, plain) { return '<div class="cell statement' + (plain ? " plain" : "") + '" style="flex:.9"><p>' + esc(text) + "</p></div>"; }
   function textCell(text) { return '<div class="cell copy" style="flex:1.1"><p>' + esc(text) + "</p></div>"; }
@@ -147,7 +211,7 @@
     out.push('<section class="credits"><span class="label">Credits</span><dl class="credits-grid">' +
       "<div><dt>Clients</dt><dd>" + works.map(function (p) { return esc(p.client) + " (" + esc(p.year) + ")"; }).join("<br>") + "</dd></div>" +
       "<div><dt>Sector / Discipline</dt><dd>Salon international<br>Festival de musique<br>Identité, affiche, signalétique</dd></div>" +
-      "<div><dt>Bravo team</dt><dd>Creative direction<br>Design · Motion<br>Development</dd></div>" +
+      "<div><dt>Bravo team</dt><dd>Creative direction<br>Design, Motion<br>Development</dd></div>" +
       "<div><dt>Venues</dt><dd>" + venues.map(esc).join("<br>") + "</dd></div></dl></section>");
     var rel = P.filter(function (p) { return works.indexOf(p) < 0; });
     out.push('<section class="related"><div class="related-head"><span class="label">More projects</span><span class="label">Drag / swipe →</span></div><div class="rail" id="rail">' +
@@ -172,33 +236,87 @@
   }
 
   if (page === "projects") {
-    var discs = {};
-    P.forEach(function (p) { p.disc.forEach(function (d) { discs[d] = (discs[d] || 0) + 1; }); });
-    var keys = Object.keys(discs).sort(function (a, b) { return discs[b] - discs[a]; }).slice(0, 8);
-    var state = { f: "all", view: "grid" };
-    try { state.view = localStorage.getItem("bravo-view") || "grid"; } catch (e) {}
-    $("#filters").innerHTML = '<button class="chip" type="button" data-f="all" aria-pressed="true">Tout (' + P.length + ")</button>" +
-      keys.map(function (k) { return '<button class="chip" type="button" data-f="' + esc(k) + '" aria-pressed="false">' + esc(k) + " (" + discs[k] + ")</button>"; }).join("");
-    var spans = ["span-4", "span-4", "span-4"];
+    /* cross-filtering: OR inside one facet, AND across facets; counts follow the other active filters */
+    var sel = {}, openKey = null, view = "grid";
+    try { view = localStorage.getItem("bravo-view") || "grid"; } catch (e) {}
+    var qs = new URLSearchParams(location.search);
+    FACETS.forEach(function (f) { var v = qs.getAll(f[0]); if (v.length) sel[f[0]] = v; });
+    if (qs.get("view")) view = qs.get("view");
+    var facets = FACETS.filter(function (f) { return P.some(function (p) { return f[2](p).length; }); });
+    function hit(p, except) {
+      return facets.every(function (f) {
+        var s = sel[f[0]]; if (!s || !s.length || f[0] === except) return true;
+        var v = f[2](p); return s.some(function (x) { return v.indexOf(x) > -1; });
+      });
+    }
+    function options(f) {
+      var n = {};
+      P.forEach(function (p) { if (hit(p, f[0])) f[2](p).forEach(function (v) { n[v] = (n[v] || 0) + 1; }); });
+      (sel[f[0]] || []).forEach(function (v) { if (!(v in n)) n[v] = 0; });
+      var all = uniq([].concat.apply([], P.map(f[2])));
+      all.forEach(function (v) { if (!(v in n)) n[v] = 0; });
+      return Object.keys(n).sort(function (a, b) {
+        if (f[0] === "year") return b < a ? -1 : 1;
+        return (n[b] - n[a]) || a.localeCompare(b);
+      }).map(function (v) { return [v, n[v]]; });
+    }
+    function sync() {
+      var q = new URLSearchParams();
+      Object.keys(sel).forEach(function (k) { sel[k].forEach(function (v) { q.append(k, v); }); });
+      var s = q.toString();
+      try { history.replaceState(null, "", location.pathname + (s ? "?" + s : "")); } catch (e) {}
+    }
     function draw() {
-      var list = P.filter(function (p) { return state.f === "all" || p.disc.indexOf(state.f) > -1; });
-      $$(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-f") === state.f ? "true" : "false"); });
-      $$(".view-switch button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === state.view ? "true" : "false"); });
+      var list = P.filter(function (p) { return hit(p); });
+      $("#facets").innerHTML = facets.map(function (f) {
+        var n = (sel[f[0]] || []).length;
+        return '<button class="facet" type="button" data-k="' + f[0] + '" aria-expanded="' + (openKey === f[0]) + '"' + (n ? ' data-on="true"' : "") + ">" +
+          esc(f[1]) + (n ? " <sup>" + n + "</sup>" : "") + '<span class="caret" aria-hidden="true">▾</span></button>';
+      }).join("");
+      var panel = $("#facet-panel");
+      var of = facets.filter(function (f) { return f[0] === openKey; })[0];
+      panel.hidden = !of;
+      if (of) {
+        panel.innerHTML = options(of).map(function (o) {
+          var on = (sel[of[0]] || []).indexOf(o[0]) > -1;
+          return '<button class="chip" type="button" data-k="' + of[0] + '" data-v="' + esc(o[0]) + '" aria-pressed="' + on + '"' + (!o[1] && !on ? " disabled" : "") + ">" + esc(o[0]) + ' <span class="n">' + o[1] + "</span></button>";
+        }).join("");
+      }
+      var act = [];
+      facets.forEach(function (f) { (sel[f[0]] || []).forEach(function (v) { act.push('<button class="chip" type="button" aria-pressed="true" data-k="' + f[0] + '" data-v="' + esc(v) + '" aria-label="Remove ' + esc(f[1] + ": " + v) + '"><span class="muted-on">' + esc(f[1]) + ":</span> " + esc(v) + " ×</button>"); }); });
+      $("#active").innerHTML = '<span class="label result-count">' + list.length + " / " + P.length + " projects</span>" + act.join("") +
+        (act.length ? '<button class="clear" type="button" id="clear">Clear all</button>' : "");
+      $$(".view-switch button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === view ? "true" : "false"); });
       var out = $("#index");
-      if (state.view === "grid") {
+      if (!list.length) { out.className = "empty"; out.innerHTML = '<p class="lede">No project matches all these filters. <button class="clear" type="button" id="clear2">Clear filters</button></p>'; return; }
+      if (view === "grid") {
         out.className = "grid";
-        out.innerHTML = list.map(function (p, i) { return card(p, spans[i % 3], { pill: true, eager: i < 6 }); }).join("");
+        out.innerHTML = list.map(function (p, i) { return card(p, "span-4", { pill: true, eager: i < 6 }); }).join("");
       } else {
         out.className = "list";
         out.innerHTML = list.map(function (p) {
-          return '<a class="list-row" href="project.html#' + p.slug + '" data-peek="' + IMG + p.imgs[0][0] + '.jpg"><span class="t">' + esc(p.title) + '</span><span class="s">' + esc(p.sub) + '</span><span class="d">' + esc(p.disc.join(", ")) + '</span><span class="y">' + esc(p.year) + "</span></a>";
+          return '<a class="list-row" href="project.html#' + p.slug + '" data-peek="' + IMG + p.imgs[0][0] + '.jpg"><span class="t">' + esc(p.title) + '</span><span class="s">' + esc(p.sub) + '</span><span class="d">' + esc(eventOf(p) + ", " + TIERS[tierOf(p)].toLowerCase()) + '</span><span class="y">' + esc(p.year) + "</span></a>";
         }).join("");
       }
     }
-    $("#filters").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (b) { state.f = b.getAttribute("data-f"); draw(); } });
+    function toggle(k, v) {
+      var s = sel[k] = sel[k] || [], i = s.indexOf(v);
+      if (i > -1) s.splice(i, 1); else s.push(v);
+      if (!s.length) delete sel[k];
+      sync(); draw();
+    }
+    $("#facets").addEventListener("click", function (e) {
+      var b = e.target.closest(".facet"); if (!b) return;
+      var k = b.getAttribute("data-k"); openKey = openKey === k ? null : k; draw();
+    });
+    document.addEventListener("click", function (e) {
+      var c = e.target.closest("#facet-panel .chip, #active .chip"); if (c) { toggle(c.getAttribute("data-k"), c.getAttribute("data-v")); return; }
+      if (e.target.closest("#clear, #clear2")) { sel = {}; sync(); draw(); }
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && openKey) { openKey = null; draw(); } });
     $(".view-switch").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
-      state.view = b.getAttribute("data-v"); try { localStorage.setItem("bravo-view", state.view); } catch (er) {}
+      view = b.getAttribute("data-v"); try { localStorage.setItem("bravo-view", view); } catch (er) {}
       draw();
     });
     draw();
@@ -216,10 +334,73 @@
   }
 
   if (page === "project") {
+    function relatedBlock(p) {
+      var html = "";
+      var others = P.filter(function (o) { return o !== p; });
+      /* related = shares an artist, client or production first, then same BRAVO role / industry */
+      function score(o) {
+        var n = 0;
+        ["artists", "production"].forEach(function (k) { cred(o, k).forEach(function (v) { if (cred(p, k).indexOf(v) > -1) n += 4; }); });
+        if (o.sector === p.sector) n += 1;
+        if (o.industry === p.industry) n += 1;
+        return n;
+      }
+      var rel = others.map(function (o, k) { return [o, score(o), k]; }).sort(function (a, b) { return (b[1] - a[1]) || (a[2] - b[2]); }).map(function (x) { return x[0]; });
+      html += '<section class="related"><div class="related-head"><span class="label">Related projects</span><span class="label">Drag / swipe →</span></div><div class="rail" id="rail">' +
+        rel.map(function (o) {
+          var im = o.imgs[0];
+          for (var j = 0; j < o.imgs.length; j++) if (ratio(o.imgs[j]) < 1) { im = o.imgs[j]; break; }
+          return '<a class="card" href="project.html#' + o.slug + '"><div style="position:relative"><span class="pill">' + TIERS[tierOf(o)] + " " + num(idx(o)) + "</span>" +
+            '<figure class="frame"><img src="' + IMG + im[0] + '.jpg" alt="" loading="lazy"></figure></div><div class="card-meta"><span class="card-title">' + esc(o.title) + '</span><span class="card-sub">' + esc(o.year) + "</span></div></a>";
+        }).join("") + "</div></section>";
+
+      return html;
+    }
+    function introBlock(p) {
+      return '<section class="intro"><span class="label">' + TIERS[tierOf(p)] + " " + num(idx(p)) + " / " + num(P.length) + '</span><h1 class="h1">' + esc(p.title) + '</h1><p class="lede"><strong>' + esc(p.sub) + '</strong></p><p class="lede">' + esc(p.intro) + '</p><div class="facts">' +
+        [[eventOf(p), "event"], [p.city], [p.year, "year"]].filter(function (f) { return f[0]; }).map(function (f) {
+          return f[1] ? '<a class="pill" href="' + filterHref(f[1], f[0]) + '">' + esc(f[0]) + "</a>" : '<span class="pill">' + esc(f[0]) + "</span>";
+        }).join("") + "</div></section>";
+    }
+    /* simple presentation: title, short text, BRAVO's contribution, then every format uncropped in justified rows */
+    function renderSimple(p) {
+      var rows = [], cur = [], sum = 0;
+      p.imgs.forEach(function (im) {
+        var r = ratio(im);
+        if (cur.length && (sum + r > 2.9 || cur.length === 3)) { rows.push(cur); cur = []; sum = 0; }
+        cur.push(im); sum += r;
+      });
+      if (cur.length) rows.push(cur);
+      /* a lone leftover visual keeps the row height of the others instead of filling the full width */
+      var target = 2.4, last = rows[rows.length - 1], lastSum = last.reduce(function (a, im) { return a + ratio(im); }, 0);
+      if (rows.length > 1 && lastSum < target * .75) last.pad = target - lastSum;
+      var html = introBlock(p) + contribution(p) +
+        '<section class="formats"><div class="contrib-head"><span class="label">Formats delivered</span><span class="label">' + formatsOf(p).length + " formats, " + p.imgs.length + " visuals</span></div>" +
+        '<div class="case">' + rows.map(function (r) {
+          return '<div class="reveal row' + (r.length === 1 && !r.pad ? " full" : "") + '">' + (r.pad ? '<div class="cell" style="flex:' + (r.pad / 2).toFixed(4) + '" aria-hidden="true"></div>' : "") + r.map(function (im) { return '<div class="cell" style="flex:' + ratio(im).toFixed(4) + '">' + frame(im) + "</div>"; }).join("") +
+            (r.pad ? '<div class="cell" style="flex:' + (r.pad / 2).toFixed(4) + '" aria-hidden="true"></div>' : "") + "</div>";
+        }).join("") + "</div>" +
+        '<p class="caption">' + esc(p.caption) + "</p></section>" +
+        creditsBlock(p) + relatedBlock(p);
+      $("#project").innerHTML = html;
+      landProject();
+      wireRail();
+      wireReveal();
+    }
+    /* a click on another project goes to the top; Back / Forward lands where the visitor was */
+    var hashNavs = 0, fwdClick = false, firstRender = true;
+    document.addEventListener("click", function (e) { var a = e.target.closest('a[href^="project.html#"]'); if (a) fwdClick = true; }, true);
+    function landProject() {
+      if (firstRender) { firstRender = false; return; } /* initial load is handled by the page-wide restore */
+      var y = fwdClick ? 0 : savedPos(); fwdClick = false;
+      scrollTo(0, y);
+      requestAnimationFrame(function () { scrollTo(0, y); });
+    }
     var renderProject = function () {
       var slug = (location.hash || "").replace("#", "") || P[0].slug;
       var p = bySlug(slug) || P[0];
       document.title = p.title + " — Bravo";
+      if (tierOf(p) !== "case") { renderSimple(p); return; }
       var imgs = p.imgs.slice();
       var heroI = 0;
       for (var i = 0; i < imgs.length; i++) if (ratio(imgs[i]) > 1.2) { heroI = i; break; }
@@ -227,8 +408,7 @@
       var html = "";
       html += '<section class="hero">' + frame(hero, "", true).replace("zoomable", "") +
         GATE + '</section>';
-      html += '<section class="intro"><span class="label">Project ' + num(idx(p)) + " / " + num(P.length) + '</span><h1 class="h1">' + esc(p.title) + '</h1><p class="lede"><strong>' + esc(p.sub) + '</strong></p><p class="lede">' + esc(p.intro) + '</p><div class="facts">' +
-        [p.sector, p.city, p.year].concat(p.disc).map(function (f) { return '<span class="pill">' + esc(f) + "</span>"; }).join("") + "</div></section>";
+      html += introBlock(p) + contribution(p);
 
       /* image rhythm: justified rows that keep every poster uncropped */
       var L = [], Pt = [];
@@ -261,39 +441,26 @@
       if (statements === 0) rows.splice(Math.min(2, rows.length), 0, row([statement()], "solo"));
       html += '<section class="case">' + rows.map(function (r) { return r.replace('class="row', 'class="reveal row'); }).join("") + "</section>";
 
-      html += '<section class="credits"><span class="label">Project credits</span><dl class="credits-grid">' +
-        "<div><dt>Client</dt><dd>" + esc(p.client) + "</dd></div>" +
-        "<div><dt>Sector / Discipline</dt><dd>" + esc(p.sector) + "<br>" + esc(p.disc.join(", ")) + "</dd></div>" +
-        "<div><dt>Bravo team</dt><dd>Creative direction<br>Design · Motion<br>Development</dd></div>" +
-        '<div><dt>Venue</dt><dd>' + esc(p.venue) + "</dd></div></dl></section>";
+      html += creditsBlock(p);
 
-      var others = P.filter(function (o) { return o !== p; });
-      var start = P.indexOf(p);
-      var rel = []; for (var k = 0; k < others.length; k++) rel.push(others[(start + k) % others.length]);
-      html += '<section class="related"><div class="related-head"><span class="label">Related projects</span><span class="label">Drag / swipe →</span></div><div class="rail" id="rail">' +
-        rel.map(function (o) {
-          var im = o.imgs[0];
-          for (var j = 0; j < o.imgs.length; j++) if (ratio(o.imgs[j]) < 1) { im = o.imgs[j]; break; }
-          return '<a class="card" href="project.html#' + o.slug + '"><div style="position:relative"><span class="pill">Project ' + num(idx(o)) + "</span>" +
-            '<figure class="frame"><img src="' + IMG + im[0] + '.jpg" alt="" loading="lazy"></figure></div><div class="card-meta"><span class="card-title">' + esc(o.title) + '</span><span class="card-sub">' + esc(o.year) + "</span></div></a>";
-        }).join("") + "</div></section>";
+      html += relatedBlock(p);
 
       $("#project").innerHTML = html;
-      scrollTo(0, 0);
+      landProject();
       wireGate();
       wireRail();
       wireReveal();
       if (window.__bravoStatements) window.__bravoStatements();
       if (window.__bravoKinetic) window.__bravoKinetic();
     };
-    addEventListener("hashchange", renderProject);
+    addEventListener("hashchange", function () { hashNavs++; window.__bravoHashNavs = hashNavs; renderProject(); });
     renderProject();
   }
 
   if (page === "journal") {
     var entries = P.map(function (p) { return { p: p, d: DATES[p.slug] }; }).filter(function (e) { return e.d; })
       .sort(function (a, b) { return a.d[0] < b.d[0] ? 1 : -1; });
-    var today = "2026-11-25";
+    var nd = new Date(), today = nd.getFullYear() + "-" + num(nd.getMonth() + 1) + "-" + num(nd.getDate());
     $("#journal").innerHTML = entries.map(function (e) {
       var d = e.d[0].split("-"), upcoming = e.d[0] > today;
       var img = e.p.imgs[0];
@@ -326,18 +493,35 @@
       if (audioCtx) { audioCtx.resume && audioCtx.resume(); gainNode.gain.setTargetAtTime(on ? 0.18 : 0, audioCtx.currentTime, 0.4); }
     } catch (e) {}
   }
-  function wireGate() {
-    var gate = $("#gate"); if (!gate) return;
-    if (soundReady) { gate.classList.add("is-open"); return; } /* already entered once: don't ask again on the next project */
-    function open(withSound) { soundReady = true; gate.classList.add("is-open"); setSound(withSound); }
-    $("#enter").addEventListener("click", function () { open(true); });
-    $("#enter-quiet").addEventListener("click", function () { open(false); });
-    if (!wireGate.hdr) {
-      wireGate.hdr = true;
-      $("#hdr-sound").addEventListener("click", function () { soundReady = true; var g = $("#gate"); if (g) g.classList.add("is-open"); setSound(!soundOn); });
+  /* Sound: one small prompt per visitor (bottom corner), the answer is remembered;
+     afterwards only the speaker in the header. Browsers need a gesture before audio,
+     so a remembered "on" resumes at the visitor's first click or key press. */
+  function pref(v) { try { if (v === undefined) return localStorage.getItem("bravo-sound"); localStorage.setItem("bravo-sound", v); } catch (e) {} return null; }
+  function wireGate() {}
+  function wireSound() {
+    var hb = $("#hdr-sound");
+    hb.addEventListener("click", function () { setSound(!soundOn); pref(soundOn ? "on" : "off"); var t = $(".sound-prompt"); if (t) t.remove(); });
+    var p = pref();
+    if (p === "on") {
+      hb.classList.add("is-on"); hb.setAttribute("aria-pressed", "true");
+      var resume = function (e) { if (e.target.closest && e.target.closest("#hdr-sound")) return; removeEventListener("pointerdown", resume, true); removeEventListener("keydown", resume, true); setSound(true); };
+      addEventListener("pointerdown", resume, true); addEventListener("keydown", resume, true);
+      return;
     }
+    if (p === "off") return;
+    var t = document.createElement("div");
+    t.className = "sound-prompt"; t.setAttribute("role", "dialog"); t.setAttribute("aria-label", "Sound");
+    t.innerHTML = '<div class="gate-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p>BRAVO designs for music.<br>Browse with sound?</p>' +
+      '<button class="btn" type="button" data-s="on">Play</button><button class="sp-no" type="button" data-s="off">No thanks</button>';
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add("in"); }, 1200);
+    t.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-s]"); if (!b) return;
+      var on = b.getAttribute("data-s") === "on"; pref(on ? "on" : "off"); setSound(on);
+      t.classList.remove("in"); setTimeout(function () { t.remove(); }, 400);
+    });
   }
-
+  wireSound();
 
   function wireRail() {
     var rail = $("#rail"); if (!rail) return;
@@ -368,7 +552,7 @@
   document.addEventListener("click", function (e) {
     var f = e.target.closest(".zoomable"); if (!f || f.closest("a")) return;
     var lb = document.createElement("figure"); lb.className = "lightbox";
-    lb.innerHTML = '<div><img src="' + f.getAttribute("data-full") + '" alt=""><figcaption>' + esc(f.getAttribute("data-cap") || "") + " · Esc to close</figcaption></div>";
+    lb.innerHTML = '<div><img src="' + f.getAttribute("data-full") + '" alt=""><figcaption>' + esc(f.getAttribute("data-cap") || "") + '<span class="lb-esc">Esc to close</span></figcaption></div>';
     document.body.appendChild(lb);
     function close() { lb.remove(); removeEventListener("keydown", key); }
     function key(ev) { if (ev.key === "Escape") close(); }
@@ -388,6 +572,17 @@
     setTimeout(function () { location.href = href; }, 420);
   });
   addEventListener("pageshow", function () { curtain.classList.remove("in"); });
+
+  /* came back (browser Back or our Back button): return to the remembered position */
+  var navEntry = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+  if (navEntry && navEntry.type === "back_forward") {
+    var backY = savedPos();
+    if (backY) {
+      scrollTo(0, backY);
+      requestAnimationFrame(function () { scrollTo(0, backY); });
+      addEventListener("load", function () { if (Math.abs(scrollY - backY) > 4) scrollTo(0, backY); });
+    }
+  }
 
   /* copy buttons (contact) */
   document.addEventListener("click", function (e) {
