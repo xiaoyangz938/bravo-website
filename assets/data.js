@@ -1,9 +1,8 @@
 /* Bravo — projects. One record per project feeds Projects, project pages and Journal.
    imgs: [file, w, h, format]
    tier: "case" (full case study) | "project" (simple presentation)
-   contribution.level: "original" (concept + key visual by BRAVO) | "campaign" (layout/typography on supplied photo or artwork) | "adaptation" (roll-out of an existing key visual)
-   contribution.source: who made the base artwork/photo when it is not BRAVO
-   credits: artists, production (promoter / producer), client, artwork, collaborators. Empty = not yet confirmed. */
+   did: what BRAVO delivered on the project (functions / deliverables)
+   credits: artists, production (only promoters whose logo is printed on the posters) */
 window.BRAVO_PROJECTS = [
  {
   "slug": "gemgeneve-2026",
@@ -106,28 +105,19 @@ window.BRAVO_PROJECTS = [
   "expertise": [
    "Event identity",
    "Signage & wayfinding",
-   "Editorial & print"
+   "Print & press"
   ],
-  "contribution": {
-   "level": "campaign",
-   "did": [
-    "Roll-out of the 10th-edition visual from poster to venue",
-    "Signage, welcome arch and escalator screens",
-    "Printed programme, floor maps and catalogue"
-   ],
-   "source": "Key visual: to confirm (GemGenève or BRAVO)"
-  },
   "credits": {
    "artists": [],
    "production": [
     "GemGenève"
-   ],
-   "client": [
-    "GemGenève"
-   ],
-   "artwork": [],
-   "collaborators": []
-  }
+   ]
+  },
+  "did": [
+   "Roll-out of the 10th-edition visual from poster to venue",
+   "Signage, welcome arch and escalator screens",
+   "Printed programme, floor maps and catalogue"
+  ]
  },
  {
   "slug": "rock-en-seine-2025",
@@ -199,36 +189,25 @@ window.BRAVO_PROJECTS = [
   "tier": "case",
   "industry": "Music & live",
   "expertise": [
-   "Adaptation & roll-out",
-   "Poster & campaign",
+   "Campaign roll-out",
+   "Poster design",
    "Signage & wayfinding",
-   "Social & digital"
+   "Social media formats"
   ],
-  "contribution": {
-   "level": "adaptation",
-   "did": [
-    "Lineup poster and day-by-day artist posters",
-    "Food Band identity",
-    "Site maps and on-site signage",
-    "Social formats"
-   ],
-   "source": "Festival key visual (psychedelic mask): Rock en Seine, author to confirm"
-  },
   "credits": {
    "artists": [
     "Suki Waterhouse"
    ],
    "production": [
     "Rock en Seine"
-   ],
-   "client": [
-    "Rock en Seine"
-   ],
-   "artwork": [
-    "Rock en Seine 2025 key visual"
-   ],
-   "collaborators": []
-  }
+   ]
+  },
+  "did": [
+   "Lineup poster and day-by-day artist posters",
+   "Food Band identity",
+   "Site maps and on-site signage",
+   "Social formats"
+  ]
  },
  {
   "slug": "rock-en-seine-2026",
@@ -318,19 +297,10 @@ window.BRAVO_PROJECTS = [
   "tier": "case",
   "industry": "Music & live",
   "expertise": [
-   "Adaptation & roll-out",
-   "Poster & campaign",
-   "Social & digital"
+   "Campaign roll-out",
+   "Poster design",
+   "Social media formats"
   ],
-  "contribution": {
-   "level": "adaptation",
-   "did": [
-    "Lineup and daily artist posters",
-    "Christmas gift-ticket postcards",
-    "Street posters and social formats"
-   ],
-   "source": "Festival key visual (pastel park, purple frame): Rock en Seine, author to confirm"
-  },
   "credits": {
    "artists": [
     "Tyler, The Creator",
@@ -342,15 +312,13 @@ window.BRAVO_PROJECTS = [
    ],
    "production": [
     "Rock en Seine"
-   ],
-   "client": [
-    "Rock en Seine"
-   ],
-   "artwork": [
-    "Rock en Seine 2026 key visual"
-   ],
-   "collaborators": []
-  }
+   ]
+  },
+  "did": [
+   "Lineup and daily artist posters",
+   "Christmas gift-ticket postcards",
+   "Street posters and social formats"
+  ]
  },
  {
   "slug": "black-stone-cherry",
@@ -409,19 +377,10 @@ window.BRAVO_PROJECTS = [
   "tier": "project",
   "industry": "Music & live",
   "expertise": [
-   "Poster & campaign",
-   "Social & digital",
-   "Editorial & print"
+   "Poster design",
+   "Social media formats",
+   "Print & press"
   ],
-  "contribution": {
-   "level": "campaign",
-   "did": [
-    "Double-bill 20×30 poster",
-    "Meta and Facebook event formats",
-    "Rock & Folk press ad"
-   ],
-   "source": "Band photography supplied"
-  },
   "credits": {
    "artists": [
     "Black Stone Cherry",
@@ -429,11 +388,13 @@ window.BRAVO_PROJECTS = [
    ],
    "production": [
     "Gérard Drouot Productions"
-   ],
-   "client": [],
-   "artwork": [],
-   "collaborators": []
-  }
+   ]
+  },
+  "did": [
+   "Double-bill 20×30 poster",
+   "Meta and Facebook event formats",
+   "Rock & Folk press ad"
+  ]
  },
  {
   "slug": "bryan-adams-2026",
@@ -511,21 +472,11 @@ window.BRAVO_PROJECTS = [
   "tier": "case",
   "industry": "Music & live",
   "expertise": [
-   "Poster & campaign",
+   "Poster design",
    "Large-format print",
-   "Social & digital",
-   "Editorial & print"
+   "Social media formats",
+   "Print & press"
   ],
-  "contribution": {
-   "level": "campaign",
-   "did": [
-    "City posters for Nantes and Paris",
-    "2 m² metro panels and 8 m² billboard",
-    "Meta formats and Facebook event",
-    "Rock & Folk press ad"
-   ],
-   "source": "Photography: Roll with the Punches album artwork (artist’s team)"
-  },
   "credits": {
    "artists": [
     "Bryan Adams"
@@ -533,13 +484,14 @@ window.BRAVO_PROJECTS = [
    "production": [
     "Gérard Drouot Productions",
     "K Production"
-   ],
-   "client": [],
-   "artwork": [
-    "Roll with the Punches album artwork"
-   ],
-   "collaborators": []
-  }
+   ]
+  },
+  "did": [
+   "City posters for Nantes and Paris",
+   "2 m² metro panels and 8 m² billboard",
+   "Meta formats and Facebook event",
+   "Rock & Folk press ad"
+  ]
  },
  {
   "slug": "theodora-2026",
@@ -598,32 +550,23 @@ window.BRAVO_PROJECTS = [
   "tier": "project",
   "industry": "Music & live",
   "expertise": [
-   "Adaptation & roll-out",
-   "Social & digital",
+   "Campaign roll-out",
+   "Social media formats",
    "Motion & video"
   ],
-  "contribution": {
-   "level": "adaptation",
-   "did": [
-    "Tour poster layout and city updates",
-    "Sold-out (COMPLET) versions",
-    "16:9 frame for the TV spot"
-   ],
-   "source": "Collage artwork: the artist’s own visual world"
-  },
   "credits": {
    "artists": [
     "Theodora"
    ],
    "production": [
     "AEG Presents"
-   ],
-   "client": [],
-   "artwork": [
-    "Theodora tour artwork"
-   ],
-   "collaborators": []
-  }
+   ]
+  },
+  "did": [
+   "Tour poster layout and city updates",
+   "Sold-out (COMPLET) versions",
+   "16:9 frame for the TV spot"
+  ]
  },
  {
   "slug": "tyler-the-creator-2025",
@@ -670,31 +613,22 @@ window.BRAVO_PROJECTS = [
   "tier": "project",
   "industry": "Music & live",
   "expertise": [
-   "Adaptation & roll-out",
-   "Social & digital"
+   "Campaign roll-out",
+   "Social media formats"
   ],
-  "contribution": {
-   "level": "adaptation",
-   "did": [
-    "French 20×30 poster",
-    "Ticketing banners",
-    "Native ads"
-   ],
-   "source": "Chromakopia album artwork: the artist’s team"
-  },
   "credits": {
    "artists": [
     "Tyler, The Creator"
    ],
    "production": [
     "AEG Presents"
-   ],
-   "client": [],
-   "artwork": [
-    "Chromakopia album artwork"
-   ],
-   "collaborators": []
-  }
+   ]
+  },
+  "did": [
+   "French 20×30 poster",
+   "Ticketing banners",
+   "Native ads"
+  ]
  },
  {
   "slug": "veronique-sanson-2024",
@@ -771,32 +705,23 @@ window.BRAVO_PROJECTS = [
   "tier": "case",
   "industry": "Music & live",
   "expertise": [
-   "Poster & campaign",
+   "Poster design",
    "Large-format print",
-   "Editorial & print"
+   "Print & press"
   ],
-  "contribution": {
-   "level": "campaign",
-   "did": [
-    "Tour poster and city date blocks",
-    "12 m² roadside boards and 2 m² metro panels",
-    "Street posters and A6 flyer"
-   ],
-   "source": "Stage photography supplied"
-  },
   "credits": {
    "artists": [
     "Véronique Sanson"
    ],
    "production": [
     "Caramba"
-   ],
-   "client": [],
-   "artwork": [],
-   "collaborators": [
-    "Piano Blanc"
    ]
-  }
+  },
+  "did": [
+   "Tour poster and city date blocks",
+   "12 m² roadside boards and 2 m² metro panels",
+   "Street posters and A6 flyer"
+  ]
  },
  {
   "slug": "harlem-globetrotters-2027",
@@ -863,26 +788,19 @@ window.BRAVO_PROJECTS = [
   "expertise": [
    "Key visual",
    "Motion & video",
-   "Social & digital"
+   "Social media formats"
   ],
-  "contribution": {
-   "level": "campaign",
-   "did": [
-    "Rivalry Tour key visual",
-    "End frames for 1:1, 4:5, 9:16 and 16:9 video",
-    "Posts and stories"
-   ],
-   "source": "Player photography supplied"
-  },
   "credits": {
    "artists": [
     "Harlem Globetrotters"
    ],
-   "production": [],
-   "client": [],
-   "artwork": [],
-   "collaborators": []
-  }
+   "production": []
+  },
+  "did": [
+   "Rivalry Tour visual for posters and screens",
+   "End frames for 1:1, 4:5, 9:16 and 16:9 video",
+   "Posts and stories"
+  ]
  },
  {
   "slug": "keziah-jones-2026",
@@ -947,30 +865,23 @@ window.BRAVO_PROJECTS = [
   "tier": "project",
   "industry": "Music & live",
   "expertise": [
-   "Poster & campaign",
-   "Social & digital",
+   "Poster design",
+   "Social media formats",
    "Motion & video"
   ],
-  "contribution": {
-   "level": "campaign",
-   "did": [
-    "20×30 tour poster",
-    "Animated 9:16 story",
-    "Carousel, link visual and event cover"
-   ],
-   "source": "Photography supplied"
-  },
   "credits": {
    "artists": [
     "Keziah Jones"
    ],
    "production": [
     "Caramba"
-   ],
-   "client": [],
-   "artwork": [],
-   "collaborators": []
-  }
+   ]
+  },
+  "did": [
+   "20×30 tour poster",
+   "Animated 9:16 story",
+   "Carousel, link visual and event cover"
+  ]
  },
  {
   "slug": "richard-ashcroft-2026",
@@ -1022,28 +933,21 @@ window.BRAVO_PROJECTS = [
   "tier": "project",
   "industry": "Music & live",
   "expertise": [
-   "Poster & campaign",
-   "Social & digital"
+   "Poster design",
+   "Social media formats"
   ],
-  "contribution": {
-   "level": "campaign",
-   "did": [
-    "20×30 poster",
-    "Post, story and X card"
-   ],
-   "source": "Photography supplied"
-  },
   "credits": {
    "artists": [
     "Richard Ashcroft"
    ],
    "production": [
     "Gérard Drouot Productions"
-   ],
-   "client": [],
-   "artwork": [],
-   "collaborators": []
-  }
+   ]
+  },
+  "did": [
+   "20×30 poster",
+   "Post, story and X card"
+  ]
  },
  {
   "slug": "cypress-hill-2026",
@@ -1089,29 +993,22 @@ window.BRAVO_PROJECTS = [
   "tier": "project",
   "industry": "Music & live",
   "expertise": [
-   "Poster & campaign",
-   "Social & digital"
+   "Poster design",
+   "Social media formats"
   ],
-  "contribution": {
-   "level": "campaign",
-   "did": [
-    "20×30 poster",
-    "Facebook event cover",
-    "9:16 story"
-   ],
-   "source": "Crowd photography supplied"
-  },
   "credits": {
    "artists": [
     "Cypress Hill"
    ],
    "production": [
     "AEG Presents"
-   ],
-   "client": [],
-   "artwork": [],
-   "collaborators": []
-  }
+   ]
+  },
+  "did": [
+   "20×30 poster",
+   "Facebook event cover",
+   "9:16 story"
+  ]
  },
  {
   "slug": "deftones-2026",
@@ -1163,31 +1060,22 @@ window.BRAVO_PROJECTS = [
   "tier": "project",
   "industry": "Music & live",
   "expertise": [
-   "Adaptation & roll-out",
-   "Social & digital"
+   "Campaign roll-out",
+   "Social media formats"
   ],
-  "contribution": {
-   "level": "adaptation",
-   "did": [
-    "Paris 20×30 poster",
-    "Meta formats in 4:5, 3:4 and 9:16",
-    "Sold-out (COMPLET) update"
-   ],
-   "source": "EU / UK Tour 2026 artwork and band photography: the band’s team"
-  },
   "credits": {
    "artists": [
     "Deftones"
    ],
    "production": [
     "AEG Presents"
-   ],
-   "client": [],
-   "artwork": [
-    "EU / UK Tour 2026 artwork"
-   ],
-   "collaborators": []
-  }
+   ]
+  },
+  "did": [
+   "Paris 20×30 poster",
+   "Meta formats in 4:5, 3:4 and 9:16",
+   "Sold-out (COMPLET) update"
+  ]
  },
  {
   "slug": "keren-ann-2026",
@@ -1251,29 +1139,22 @@ window.BRAVO_PROJECTS = [
   "tier": "project",
   "industry": "Music & live",
   "expertise": [
-   "Poster & campaign",
-   "Social & digital"
+   "Poster design",
+   "Social media formats"
   ],
-  "contribution": {
-   "level": "campaign",
-   "did": [
-    "Two visual directions",
-    "Full tour list layout",
-    "3:4 and 9:16 Meta formats"
-   ],
-   "source": "Portrait photography supplied"
-  },
   "credits": {
    "artists": [
     "Keren Ann"
    ],
    "production": [
     "Caramba"
-   ],
-   "client": [],
-   "artwork": [],
-   "collaborators": []
-  }
+   ]
+  },
+  "did": [
+   "Two visual directions",
+   "Full tour list layout",
+   "3:4 and 9:16 Meta formats"
+  ]
  },
  {
   "slug": "lusaint-2026",
@@ -1344,29 +1225,22 @@ window.BRAVO_PROJECTS = [
   "tier": "case",
   "industry": "Music & live",
   "expertise": [
-   "Poster & campaign",
-   "Social & digital"
+   "Poster design",
+   "Social media formats"
   ],
-  "contribution": {
-   "level": "campaign",
-   "did": [
-    "New colour direction for the October tour",
-    "20×30 tour poster and street posters",
-    "Meta formats, emailing header and event visuals"
-   ],
-   "source": "Portrait photography supplied"
-  },
   "credits": {
    "artists": [
     "Lusaint"
    ],
    "production": [
     "Gérard Drouot Productions"
-   ],
-   "client": [],
-   "artwork": [],
-   "collaborators": []
-  }
+   ]
+  },
+  "did": [
+   "New colour direction for the October tour",
+   "20×30 tour poster and street posters",
+   "Meta formats, emailing header and event visuals"
+  ]
  },
  {
   "slug": "lusaint-2024",
@@ -1443,29 +1317,22 @@ window.BRAVO_PROJECTS = [
   "tier": "project",
   "industry": "Music & live",
   "expertise": [
-   "Poster & campaign",
-   "Social & digital"
+   "Poster design",
+   "Social media formats"
   ],
-  "contribution": {
-   "level": "campaign",
-   "did": [
-    "Paris and Nantes posters",
-    "Tour posts and Facebook event covers",
-    "Showcase e-cards"
-   ],
-   "source": "Portrait photography supplied"
-  },
   "credits": {
    "artists": [
     "Lusaint"
    ],
    "production": [
     "Gérard Drouot Productions"
-   ],
-   "client": [],
-   "artwork": [],
-   "collaborators": []
-  }
+   ]
+  },
+  "did": [
+   "Paris and Nantes posters",
+   "Tour posts and Facebook event covers",
+   "Showcase e-cards"
+  ]
  },
  {
   "slug": "axelle-red-2027",
@@ -1524,27 +1391,20 @@ window.BRAVO_PROJECTS = [
   "tier": "project",
   "industry": "Music & live",
   "expertise": [
-   "Poster & campaign",
-   "Social & digital"
+   "Poster design",
+   "Social media formats"
   ],
-  "contribution": {
-   "level": "campaign",
-   "did": [
-    "40×60 poster drafts",
-    "9:16 story for L’Olympia",
-    "Ticketing banner"
-   ],
-   "source": "Photography supplied"
-  },
   "credits": {
    "artists": [
     "Axelle Red"
    ],
-   "production": [],
-   "client": [],
-   "artwork": [],
-   "collaborators": []
-  }
+   "production": []
+  },
+  "did": [
+   "40×60 poster drafts",
+   "9:16 story for L’Olympia",
+   "Ticketing banner"
+  ]
  }
 ];
 

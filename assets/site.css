@@ -711,12 +711,6 @@ body::before {
 /* ---------- project pages: BRAVO's contribution ---------- */
 .contrib { padding-block: 0 clamp(40px, 6vw, 72px); display: grid; gap: 18px; }
 .contrib-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-.contrib-scale { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
-.contrib-scale li { border-top: 2px solid var(--line); padding-top: 10px; display: grid; gap: 4px; color: var(--muted); }
-.contrib-scale li b { font-weight: 600; font-size: 14px; }
-.contrib-scale li span { font-size: 12px; line-height: 1.4; }
-.contrib-scale li.on { border-top-color: var(--accent); color: var(--fg); }
-.contrib-scale li.on b::before { content: "● "; color: var(--accent); }
 .contrib-body { display: grid; grid-template-columns: 2fr 1.4fr 1fr; gap: 24px; padding-top: 10px; }
 .contrib-body .label { display: block; margin-bottom: 8px; }
 .contrib-body ul { margin: 0; padding-left: 1.1em; font-size: 14px; line-height: 1.5; }
@@ -729,7 +723,10 @@ body::before {
 .formats { display: grid; gap: 14px; }
 .credits-grid { row-gap: 28px; }
 @media (max-width: 760px) {
-  .contrib-scale { grid-template-columns: 1fr; }
-  .contrib-scale li:not(.on) span { display: none; }
   .contrib-body { grid-template-columns: 1fr; gap: 18px; }
 }
+.contrib-body { border-top: 2px solid var(--accent); padding-top: 16px; }
+.did { list-style: none; padding: 0 !important; display: grid; gap: 6px; }
+.did li { font-size: clamp(16px, 1.6vw, 19px); font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
+.did li::before { content: "→ "; color: var(--accent); }
+.home-intro .lede { max-width: 62ch; }

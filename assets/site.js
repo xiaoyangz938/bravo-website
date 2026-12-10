@@ -40,62 +40,47 @@
       (img[3] ? '<span class="fmt">' + esc(img[3]) + "</span>" : "") + "</figure>";
   }
 
-  /* ---------- portfolio model: tiers, BRAVO's contribution, credits, cross-filter facets ---------- */
+  /* ---------- portfolio model: tiers, what BRAVO did, credits, cross-filter facets ---------- */
   var TIERS = { "case": "Case study", "project": "Project" };
-  var LEVELS = {
-    original: ["Original creation", "Concept and key visual created by BRAVO"],
-    campaign: ["Campaign design", "Layout, typography and formats by BRAVO, built on supplied photography or artwork"],
-    adaptation: ["Adaptation & roll-out", "An existing key visual, made by others, adapted by BRAVO to every format"]
-  };
+  var EVENT = { "Concert": "Concert", "Tournée": "Tour", "Festival": "Festival", "Salon international": "Trade show", "Spectacle sportif": "Live sport show" };
   var NOT_FORMAT = { "Photo sur site": 1, "Mockup": 1, "Stand GemGenève": 1 };
   function uniq(a) { return a.filter(function (v, k) { return v && a.indexOf(v) === k; }); }
   function formatsOf(p) { return uniq(p.imgs.map(function (im) { return im[3]; }).filter(function (f) { return !NOT_FORMAT[f]; })); }
   function cred(p, k) { return (p.credits && p.credits[k]) || []; }
-  function levelOf(p) { return LEVELS[(p.contribution && p.contribution.level) || "campaign"]; }
   function tierOf(p) { return p.tier === "case" ? "case" : "project"; }
+  function eventOf(p) { return EVENT[p.sector] || p.sector; }
   var FACETS = [
-    ["type", "Type", function (p) { return [TIERS[tierOf(p)]]; }],
+    ["artist", "Artist", function (p) { return cred(p, "artists"); }],
+    ["event", "Event type", function (p) { return [eventOf(p)]; }],
     ["expertise", "Expertise", function (p) { return p.expertise || []; }],
     ["format", "Format", formatsOf],
-    ["industry", "Industry", function (p) { return p.industry ? [p.industry] : []; }],
-    ["role", "BRAVO role", function (p) { return [levelOf(p)[0]]; }],
-    ["artist", "Artist", function (p) { return cred(p, "artists"); }],
-    ["client", "Client", function (p) { return cred(p, "client"); }],
     ["production", "Production", function (p) { return cred(p, "production"); }],
-    ["collab", "Collaborators", function (p) { return cred(p, "collaborators"); }],
+    ["type", "Case study / project", function (p) { return [TIERS[tierOf(p)]]; }],
     ["year", "Year", function (p) { return [p.year]; }]
   ];
   function filterHref(key, val) { return "projects.html?" + key + "=" + encodeURIComponent(val); }
   function linkList(key, vals) {
-    return vals.length ? vals.map(function (v) { return '<a class="xlink" href="' + filterHref(key, v) + '">' + esc(v) + "</a>"; }).join("<br>") : '<span class="tbc">To be confirmed</span>';
+    return vals.map(function (v) { return '<a class="xlink" href="' + filterHref(key, v) + '">' + esc(v) + "</a>"; }).join("<br>");
   }
 
-  /* "What BRAVO did" block, shared by case studies and simple project pages */
+  /* "What BRAVO did": deliverables and expertise, shared by case studies and simple project pages */
   function contribution(p) {
-    var c = p.contribution || {}, lv = c.level || "campaign";
-    return '<section class="contrib reveal"><div class="contrib-head"><span class="label">BRAVO’s contribution</span>' +
-      '<a class="xlink label" href="' + filterHref("role", LEVELS[lv][0]) + '">All ' + esc(LEVELS[lv][0].toLowerCase()) + " projects →</a></div>" +
-      '<ol class="contrib-scale">' + Object.keys(LEVELS).map(function (k) {
-        return '<li' + (k === lv ? ' class="on" aria-current="true"' : "") + "><b>" + esc(LEVELS[k][0]) + "</b><span>" + esc(LEVELS[k][1]) + "</span></li>";
-      }).join("") + "</ol>" +
-      '<div class="contrib-body"><div><span class="label">What we did</span><ul>' + (c.did || []).map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul></div>" +
-      '<div><span class="label">Starting point, not by BRAVO</span><p>' + (c.source ? esc(c.source) : '<span class="tbc">To be confirmed</span>') + "</p></div>" +
-      '<div><span class="label">Expertise</span><p>' + linkList("expertise", p.expertise || []) + "</p></div></div></section>";
+    var f = formatsOf(p);
+    return '<section class="contrib reveal"><div class="contrib-head"><span class="label">What BRAVO did</span></div>' +
+      '<div class="contrib-body"><div><ul class="did">' + (p.did || []).map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul></div>" +
+      '<div><span class="label">Expertise</span><p>' + linkList("expertise", p.expertise || []) + "</p></div>" +
+      '<div><span class="label">' + f.length + " formats</span><p>" + linkList("format", f) + "</p></div></div></section>";
   }
 
-  /* credits: artists and production first, then client, venue, artwork, collaborators */
+  /* credits: artists and production first; empty fields are left out */
   function creditsBlock(p) {
-    var c = p.contribution || {};
+    var arts = cred(p, "artists"), prod = cred(p, "production");
     var cells = [
-      ["Artist" + (cred(p, "artists").length > 1 ? "s" : ""), cred(p, "artists").length ? linkList("artist", cred(p, "artists")) : esc(p.client)],
-      ["Production", linkList("production", cred(p, "production"))],
-      ["Client", linkList("client", cred(p, "client"))],
-      ["Venue", esc(p.venue)],
-      ["Original artwork / photography", cred(p, "artwork").length ? cred(p, "artwork").map(esc).join("<br>") : (c.source ? esc(c.source) : '<span class="tbc">To be confirmed</span>')],
-      ["Collaborators", linkList("collab", cred(p, "collaborators"))],
-      ["BRAVO role", '<a class="xlink" href="' + filterHref("role", levelOf(p)[0]) + '">' + esc(levelOf(p)[0]) + "</a>"],
-      ["Formats", formatsOf(p).length + " formats<br>" + '<span class="muted">' + esc(formatsOf(p).slice(0, 4).join(", ")) + (formatsOf(p).length > 4 ? "…" : "") + "</span>"]
-    ];
+      [arts.length > 1 ? "Artists" : "Artist", arts.length ? linkList("artist", arts) : ""],
+      ["Production", prod.length ? linkList("production", prod) : ""],
+      ["Event", '<a class="xlink" href="' + filterHref("event", eventOf(p)) + '">' + esc(eventOf(p)) + "</a><br>" + esc(p.sub)],
+      ["Venue", esc(p.venue)]
+    ].filter(function (x) { return x[1]; });
     return '<section class="credits"><span class="label">Project credits</span><dl class="credits-grid">' +
       cells.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + x[1] + "</dd></div>"; }).join("") + "</dl></section>";
   }
@@ -153,7 +138,7 @@
       '<div style="position:relative">' + (opts.pill ? '<span class="pill">' + TIERS[tierOf(p)] + " " + num(idx(p)) + "</span>" : "") +
       frame(img, "", opts.eager).replace("zoomable", "") + "</div>" +
       '<div class="card-meta"><span class="card-title">' + esc(p.title) + '</span><span class="card-sub">' + esc(p.year) + "</span></div>" +
-      '<div class="card-sub">' + esc(levelOf(p)[0]) + " · " + esc(cred(p, "client")[0] || cred(p, "artists")[0] || p.client) + "</div></a>";
+      '<div class="card-sub">' + esc(eventOf(p)) + " · " + esc(p.sector === "Festival" ? p.client : (cred(p, "artists")[0] || p.client)) + "</div></a>";
   }
 
   var GATE = '<div class="gate" id="gate"><div class="gate-card">' +
@@ -291,7 +276,7 @@
       } else {
         out.className = "list";
         out.innerHTML = list.map(function (p) {
-          return '<a class="list-row" href="project.html#' + p.slug + '" data-peek="' + IMG + p.imgs[0][0] + '.jpg"><span class="t">' + esc(p.title) + '</span><span class="s">' + esc(p.sub) + '</span><span class="d">' + esc(TIERS[tierOf(p)] + " · " + levelOf(p)[0]) + '</span><span class="y">' + esc(p.year) + "</span></a>";
+          return '<a class="list-row" href="project.html#' + p.slug + '" data-peek="' + IMG + p.imgs[0][0] + '.jpg"><span class="t">' + esc(p.title) + '</span><span class="s">' + esc(p.sub) + '</span><span class="d">' + esc(eventOf(p) + " · " + TIERS[tierOf(p)]) + '</span><span class="y">' + esc(p.year) + "</span></a>";
         }).join("");
       }
     }
@@ -336,8 +321,8 @@
       /* related = shares an artist, client or production first, then same BRAVO role / industry */
       function score(o) {
         var n = 0;
-        ["artists", "client", "production"].forEach(function (k) { cred(o, k).forEach(function (v) { if (cred(p, k).indexOf(v) > -1) n += 4; }); });
-        if (levelOf(o) === levelOf(p)) n += 1;
+        ["artists", "production"].forEach(function (k) { cred(o, k).forEach(function (v) { if (cred(p, k).indexOf(v) > -1) n += 4; }); });
+        if (o.sector === p.sector) n += 1;
         if (o.industry === p.industry) n += 1;
         return n;
       }
@@ -354,7 +339,7 @@
     }
     function introBlock(p) {
       return '<section class="intro"><span class="label">' + TIERS[tierOf(p)] + " · " + num(idx(p)) + " / " + num(P.length) + '</span><h1 class="h1">' + esc(p.title) + '</h1><p class="lede"><strong>' + esc(p.sub) + '</strong></p><p class="lede">' + esc(p.intro) + '</p><div class="facts">' +
-        [[p.industry, "industry"], [p.sector], [p.city], [p.year, "year"]].filter(function (f) { return f[0]; }).map(function (f) {
+        [[eventOf(p), "event"], [p.city], [p.year, "year"]].filter(function (f) { return f[0]; }).map(function (f) {
           return f[1] ? '<a class="pill" href="' + filterHref(f[1], f[0]) + '">' + esc(f[0]) + "</a>" : '<span class="pill">' + esc(f[0]) + "</span>";
         }).join("") + "</div></section>";
     }
