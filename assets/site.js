@@ -40,6 +40,66 @@
       (img[3] ? '<span class="fmt">' + esc(img[3]) + "</span>" : "") + "</figure>";
   }
 
+  /* ---------- portfolio model: tiers, BRAVO's contribution, credits, cross-filter facets ---------- */
+  var TIERS = { "case": "Case study", "project": "Project" };
+  var LEVELS = {
+    original: ["Original creation", "Concept and key visual created by BRAVO"],
+    campaign: ["Campaign design", "Layout, typography and formats by BRAVO, built on supplied photography or artwork"],
+    adaptation: ["Adaptation & roll-out", "An existing key visual, made by others, adapted by BRAVO to every format"]
+  };
+  var NOT_FORMAT = { "Photo sur site": 1, "Mockup": 1, "Stand GemGenève": 1 };
+  function uniq(a) { return a.filter(function (v, k) { return v && a.indexOf(v) === k; }); }
+  function formatsOf(p) { return uniq(p.imgs.map(function (im) { return im[3]; }).filter(function (f) { return !NOT_FORMAT[f]; })); }
+  function cred(p, k) { return (p.credits && p.credits[k]) || []; }
+  function levelOf(p) { return LEVELS[(p.contribution && p.contribution.level) || "campaign"]; }
+  function tierOf(p) { return p.tier === "case" ? "case" : "project"; }
+  var FACETS = [
+    ["type", "Type", function (p) { return [TIERS[tierOf(p)]]; }],
+    ["expertise", "Expertise", function (p) { return p.expertise || []; }],
+    ["format", "Format", formatsOf],
+    ["industry", "Industry", function (p) { return p.industry ? [p.industry] : []; }],
+    ["role", "BRAVO role", function (p) { return [levelOf(p)[0]]; }],
+    ["artist", "Artist", function (p) { return cred(p, "artists"); }],
+    ["client", "Client", function (p) { return cred(p, "client"); }],
+    ["production", "Production", function (p) { return cred(p, "production"); }],
+    ["collab", "Collaborators", function (p) { return cred(p, "collaborators"); }],
+    ["year", "Year", function (p) { return [p.year]; }]
+  ];
+  function filterHref(key, val) { return "projects.html?" + key + "=" + encodeURIComponent(val); }
+  function linkList(key, vals) {
+    return vals.length ? vals.map(function (v) { return '<a class="xlink" href="' + filterHref(key, v) + '">' + esc(v) + "</a>"; }).join("<br>") : '<span class="tbc">To be confirmed</span>';
+  }
+
+  /* "What BRAVO did" block, shared by case studies and simple project pages */
+  function contribution(p) {
+    var c = p.contribution || {}, lv = c.level || "campaign";
+    return '<section class="contrib reveal"><div class="contrib-head"><span class="label">BRAVO’s contribution</span>' +
+      '<a class="xlink label" href="' + filterHref("role", LEVELS[lv][0]) + '">All ' + esc(LEVELS[lv][0].toLowerCase()) + " projects →</a></div>" +
+      '<ol class="contrib-scale">' + Object.keys(LEVELS).map(function (k) {
+        return '<li' + (k === lv ? ' class="on" aria-current="true"' : "") + "><b>" + esc(LEVELS[k][0]) + "</b><span>" + esc(LEVELS[k][1]) + "</span></li>";
+      }).join("") + "</ol>" +
+      '<div class="contrib-body"><div><span class="label">What we did</span><ul>' + (c.did || []).map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul></div>" +
+      '<div><span class="label">Starting point, not by BRAVO</span><p>' + (c.source ? esc(c.source) : '<span class="tbc">To be confirmed</span>') + "</p></div>" +
+      '<div><span class="label">Expertise</span><p>' + linkList("expertise", p.expertise || []) + "</p></div></div></section>";
+  }
+
+  /* credits: artists and production first, then client, venue, artwork, collaborators */
+  function creditsBlock(p) {
+    var c = p.contribution || {};
+    var cells = [
+      ["Artist" + (cred(p, "artists").length > 1 ? "s" : ""), cred(p, "artists").length ? linkList("artist", cred(p, "artists")) : esc(p.client)],
+      ["Production", linkList("production", cred(p, "production"))],
+      ["Client", linkList("client", cred(p, "client"))],
+      ["Venue", esc(p.venue)],
+      ["Original artwork / photography", cred(p, "artwork").length ? cred(p, "artwork").map(esc).join("<br>") : (c.source ? esc(c.source) : '<span class="tbc">To be confirmed</span>')],
+      ["Collaborators", linkList("collab", cred(p, "collaborators"))],
+      ["BRAVO role", '<a class="xlink" href="' + filterHref("role", levelOf(p)[0]) + '">' + esc(levelOf(p)[0]) + "</a>"],
+      ["Formats", formatsOf(p).length + " formats<br>" + '<span class="muted">' + esc(formatsOf(p).slice(0, 4).join(", ")) + (formatsOf(p).length > 4 ? "…" : "") + "</span>"]
+    ];
+    return '<section class="credits"><span class="label">Project credits</span><dl class="credits-grid">' +
+      cells.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + x[1] + "</dd></div>"; }).join("") + "</dl></section>";
+  }
+
   /* ---------- shared chrome ---------- */
   var SPK_ON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
   var SPK_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
@@ -90,10 +150,10 @@
     opts = opts || {};
     var img = p.imgs[opts.imgIndex || 0];
     return '<a class="card ' + (cls || "") + '" href="project.html#' + p.slug + '" data-slug="' + p.slug + '">' +
-      '<div style="position:relative">' + (opts.pill ? '<span class="pill">Project ' + num(idx(p)) + "</span>" : "") +
+      '<div style="position:relative">' + (opts.pill ? '<span class="pill">' + TIERS[tierOf(p)] + " " + num(idx(p)) + "</span>" : "") +
       frame(img, "", opts.eager).replace("zoomable", "") + "</div>" +
       '<div class="card-meta"><span class="card-title">' + esc(p.title) + '</span><span class="card-sub">' + esc(p.year) + "</span></div>" +
-      '<div class="card-sub">' + esc(p.disc.join(" · ")) + "</div></a>";
+      '<div class="card-sub">' + esc(levelOf(p)[0]) + " · " + esc(cred(p, "client")[0] || cred(p, "artists")[0] || p.client) + "</div></a>";
   }
 
   var GATE = '<div class="gate" id="gate"><div class="gate-card">' +
@@ -172,33 +232,87 @@
   }
 
   if (page === "projects") {
-    var discs = {};
-    P.forEach(function (p) { p.disc.forEach(function (d) { discs[d] = (discs[d] || 0) + 1; }); });
-    var keys = Object.keys(discs).sort(function (a, b) { return discs[b] - discs[a]; }).slice(0, 8);
-    var state = { f: "all", view: "grid" };
-    try { state.view = localStorage.getItem("bravo-view") || "grid"; } catch (e) {}
-    $("#filters").innerHTML = '<button class="chip" type="button" data-f="all" aria-pressed="true">Tout (' + P.length + ")</button>" +
-      keys.map(function (k) { return '<button class="chip" type="button" data-f="' + esc(k) + '" aria-pressed="false">' + esc(k) + " (" + discs[k] + ")</button>"; }).join("");
-    var spans = ["span-4", "span-4", "span-4"];
+    /* cross-filtering: OR inside one facet, AND across facets; counts follow the other active filters */
+    var sel = {}, openKey = null, view = "grid";
+    try { view = localStorage.getItem("bravo-view") || "grid"; } catch (e) {}
+    var qs = new URLSearchParams(location.search);
+    FACETS.forEach(function (f) { var v = qs.getAll(f[0]); if (v.length) sel[f[0]] = v; });
+    if (qs.get("view")) view = qs.get("view");
+    var facets = FACETS.filter(function (f) { return P.some(function (p) { return f[2](p).length; }); });
+    function hit(p, except) {
+      return facets.every(function (f) {
+        var s = sel[f[0]]; if (!s || !s.length || f[0] === except) return true;
+        var v = f[2](p); return s.some(function (x) { return v.indexOf(x) > -1; });
+      });
+    }
+    function options(f) {
+      var n = {};
+      P.forEach(function (p) { if (hit(p, f[0])) f[2](p).forEach(function (v) { n[v] = (n[v] || 0) + 1; }); });
+      (sel[f[0]] || []).forEach(function (v) { if (!(v in n)) n[v] = 0; });
+      var all = uniq([].concat.apply([], P.map(f[2])));
+      all.forEach(function (v) { if (!(v in n)) n[v] = 0; });
+      return Object.keys(n).sort(function (a, b) {
+        if (f[0] === "year") return b < a ? -1 : 1;
+        return (n[b] - n[a]) || a.localeCompare(b);
+      }).map(function (v) { return [v, n[v]]; });
+    }
+    function sync() {
+      var q = new URLSearchParams();
+      Object.keys(sel).forEach(function (k) { sel[k].forEach(function (v) { q.append(k, v); }); });
+      var s = q.toString();
+      try { history.replaceState(null, "", location.pathname + (s ? "?" + s : "")); } catch (e) {}
+    }
     function draw() {
-      var list = P.filter(function (p) { return state.f === "all" || p.disc.indexOf(state.f) > -1; });
-      $$(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-f") === state.f ? "true" : "false"); });
-      $$(".view-switch button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === state.view ? "true" : "false"); });
+      var list = P.filter(function (p) { return hit(p); });
+      $("#facets").innerHTML = facets.map(function (f) {
+        var n = (sel[f[0]] || []).length;
+        return '<button class="facet" type="button" data-k="' + f[0] + '" aria-expanded="' + (openKey === f[0]) + '"' + (n ? ' data-on="true"' : "") + ">" +
+          esc(f[1]) + (n ? " <sup>" + n + "</sup>" : "") + '<span class="caret" aria-hidden="true">▾</span></button>';
+      }).join("");
+      var panel = $("#facet-panel");
+      var of = facets.filter(function (f) { return f[0] === openKey; })[0];
+      panel.hidden = !of;
+      if (of) {
+        panel.innerHTML = options(of).map(function (o) {
+          var on = (sel[of[0]] || []).indexOf(o[0]) > -1;
+          return '<button class="chip" type="button" data-k="' + of[0] + '" data-v="' + esc(o[0]) + '" aria-pressed="' + on + '"' + (!o[1] && !on ? " disabled" : "") + ">" + esc(o[0]) + ' <span class="n">' + o[1] + "</span></button>";
+        }).join("");
+      }
+      var act = [];
+      facets.forEach(function (f) { (sel[f[0]] || []).forEach(function (v) { act.push('<button class="chip" type="button" aria-pressed="true" data-k="' + f[0] + '" data-v="' + esc(v) + '" aria-label="Remove ' + esc(f[1] + ": " + v) + '"><span class="muted-on">' + esc(f[1]) + ":</span> " + esc(v) + " ×</button>"); }); });
+      $("#active").innerHTML = '<span class="label result-count">' + list.length + " / " + P.length + " projects</span>" + act.join("") +
+        (act.length ? '<button class="clear" type="button" id="clear">Clear all</button>' : "");
+      $$(".view-switch button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === view ? "true" : "false"); });
       var out = $("#index");
-      if (state.view === "grid") {
+      if (!list.length) { out.className = "empty"; out.innerHTML = '<p class="lede">No project matches all these filters. <button class="clear" type="button" id="clear2">Clear filters</button></p>'; return; }
+      if (view === "grid") {
         out.className = "grid";
-        out.innerHTML = list.map(function (p, i) { return card(p, spans[i % 3], { pill: true, eager: i < 6 }); }).join("");
+        out.innerHTML = list.map(function (p, i) { return card(p, "span-4", { pill: true, eager: i < 6 }); }).join("");
       } else {
         out.className = "list";
         out.innerHTML = list.map(function (p) {
-          return '<a class="list-row" href="project.html#' + p.slug + '" data-peek="' + IMG + p.imgs[0][0] + '.jpg"><span class="t">' + esc(p.title) + '</span><span class="s">' + esc(p.sub) + '</span><span class="d">' + esc(p.disc.join(", ")) + '</span><span class="y">' + esc(p.year) + "</span></a>";
+          return '<a class="list-row" href="project.html#' + p.slug + '" data-peek="' + IMG + p.imgs[0][0] + '.jpg"><span class="t">' + esc(p.title) + '</span><span class="s">' + esc(p.sub) + '</span><span class="d">' + esc(TIERS[tierOf(p)] + " · " + levelOf(p)[0]) + '</span><span class="y">' + esc(p.year) + "</span></a>";
         }).join("");
       }
     }
-    $("#filters").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (b) { state.f = b.getAttribute("data-f"); draw(); } });
+    function toggle(k, v) {
+      var s = sel[k] = sel[k] || [], i = s.indexOf(v);
+      if (i > -1) s.splice(i, 1); else s.push(v);
+      if (!s.length) delete sel[k];
+      sync(); draw();
+    }
+    $("#facets").addEventListener("click", function (e) {
+      var b = e.target.closest(".facet"); if (!b) return;
+      var k = b.getAttribute("data-k"); openKey = openKey === k ? null : k; draw();
+    });
+    document.addEventListener("click", function (e) {
+      var c = e.target.closest("#facet-panel .chip, #active .chip"); if (c) { toggle(c.getAttribute("data-k"), c.getAttribute("data-v")); return; }
+      if (e.target.closest("#clear, #clear2")) { sel = {}; sync(); draw(); }
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && openKey) { openKey = null; draw(); } });
     $(".view-switch").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
-      state.view = b.getAttribute("data-v"); try { localStorage.setItem("bravo-view", state.view); } catch (er) {}
+      view = b.getAttribute("data-v"); try { localStorage.setItem("bravo-view", view); } catch (er) {}
       draw();
     });
     draw();
@@ -216,10 +330,64 @@
   }
 
   if (page === "project") {
+    function relatedBlock(p) {
+      var html = "";
+      var others = P.filter(function (o) { return o !== p; });
+      /* related = shares an artist, client or production first, then same BRAVO role / industry */
+      function score(o) {
+        var n = 0;
+        ["artists", "client", "production"].forEach(function (k) { cred(o, k).forEach(function (v) { if (cred(p, k).indexOf(v) > -1) n += 4; }); });
+        if (levelOf(o) === levelOf(p)) n += 1;
+        if (o.industry === p.industry) n += 1;
+        return n;
+      }
+      var rel = others.map(function (o, k) { return [o, score(o), k]; }).sort(function (a, b) { return (b[1] - a[1]) || (a[2] - b[2]); }).map(function (x) { return x[0]; });
+      html += '<section class="related"><div class="related-head"><span class="label">Related projects</span><span class="label">Drag / swipe →</span></div><div class="rail" id="rail">' +
+        rel.map(function (o) {
+          var im = o.imgs[0];
+          for (var j = 0; j < o.imgs.length; j++) if (ratio(o.imgs[j]) < 1) { im = o.imgs[j]; break; }
+          return '<a class="card" href="project.html#' + o.slug + '"><div style="position:relative"><span class="pill">' + TIERS[tierOf(o)] + " " + num(idx(o)) + "</span>" +
+            '<figure class="frame"><img src="' + IMG + im[0] + '.jpg" alt="" loading="lazy"></figure></div><div class="card-meta"><span class="card-title">' + esc(o.title) + '</span><span class="card-sub">' + esc(o.year) + "</span></div></a>";
+        }).join("") + "</div></section>";
+
+      return html;
+    }
+    function introBlock(p) {
+      return '<section class="intro"><span class="label">' + TIERS[tierOf(p)] + " · " + num(idx(p)) + " / " + num(P.length) + '</span><h1 class="h1">' + esc(p.title) + '</h1><p class="lede"><strong>' + esc(p.sub) + '</strong></p><p class="lede">' + esc(p.intro) + '</p><div class="facts">' +
+        [[p.industry, "industry"], [p.sector], [p.city], [p.year, "year"]].filter(function (f) { return f[0]; }).map(function (f) {
+          return f[1] ? '<a class="pill" href="' + filterHref(f[1], f[0]) + '">' + esc(f[0]) + "</a>" : '<span class="pill">' + esc(f[0]) + "</span>";
+        }).join("") + "</div></section>";
+    }
+    /* simple presentation: title, short text, BRAVO's contribution, then every format uncropped in justified rows */
+    function renderSimple(p) {
+      var rows = [], cur = [], sum = 0;
+      p.imgs.forEach(function (im) {
+        var r = ratio(im);
+        if (cur.length && (sum + r > 2.9 || cur.length === 3)) { rows.push(cur); cur = []; sum = 0; }
+        cur.push(im); sum += r;
+      });
+      if (cur.length) rows.push(cur);
+      /* a lone leftover visual keeps the row height of the others instead of filling the full width */
+      var target = 2.4, last = rows[rows.length - 1], lastSum = last.reduce(function (a, im) { return a + ratio(im); }, 0);
+      if (rows.length > 1 && lastSum < target * .75) last.pad = target - lastSum;
+      var html = introBlock(p) + contribution(p) +
+        '<section class="formats"><div class="contrib-head"><span class="label">Formats delivered</span><span class="label">' + formatsOf(p).length + " formats · " + p.imgs.length + " visuals</span></div>" +
+        '<div class="case">' + rows.map(function (r) {
+          return '<div class="reveal row' + (r.length === 1 && !r.pad ? " full" : "") + '">' + r.map(function (im) { return '<div class="cell" style="flex:' + ratio(im).toFixed(4) + '">' + frame(im) + "</div>"; }).join("") +
+            (r.pad ? '<div class="cell" style="flex:' + r.pad.toFixed(4) + '" aria-hidden="true"></div>' : "") + "</div>";
+        }).join("") + "</div>" +
+        '<p class="caption">' + esc(p.caption) + "</p></section>" +
+        creditsBlock(p) + relatedBlock(p);
+      $("#project").innerHTML = html;
+      scrollTo(0, 0);
+      wireRail();
+      wireReveal();
+    }
     var renderProject = function () {
       var slug = (location.hash || "").replace("#", "") || P[0].slug;
       var p = bySlug(slug) || P[0];
       document.title = p.title + " — Bravo";
+      if (tierOf(p) !== "case") { renderSimple(p); return; }
       var imgs = p.imgs.slice();
       var heroI = 0;
       for (var i = 0; i < imgs.length; i++) if (ratio(imgs[i]) > 1.2) { heroI = i; break; }
@@ -227,8 +395,7 @@
       var html = "";
       html += '<section class="hero">' + frame(hero, "", true).replace("zoomable", "") +
         GATE + '</section>';
-      html += '<section class="intro"><span class="label">Project ' + num(idx(p)) + " / " + num(P.length) + '</span><h1 class="h1">' + esc(p.title) + '</h1><p class="lede"><strong>' + esc(p.sub) + '</strong></p><p class="lede">' + esc(p.intro) + '</p><div class="facts">' +
-        [p.sector, p.city, p.year].concat(p.disc).map(function (f) { return '<span class="pill">' + esc(f) + "</span>"; }).join("") + "</div></section>";
+      html += introBlock(p) + contribution(p);
 
       /* image rhythm: justified rows that keep every poster uncropped */
       var L = [], Pt = [];
@@ -261,22 +428,9 @@
       if (statements === 0) rows.splice(Math.min(2, rows.length), 0, row([statement()], "solo"));
       html += '<section class="case">' + rows.map(function (r) { return r.replace('class="row', 'class="reveal row'); }).join("") + "</section>";
 
-      html += '<section class="credits"><span class="label">Project credits</span><dl class="credits-grid">' +
-        "<div><dt>Client</dt><dd>" + esc(p.client) + "</dd></div>" +
-        "<div><dt>Sector / Discipline</dt><dd>" + esc(p.sector) + "<br>" + esc(p.disc.join(", ")) + "</dd></div>" +
-        "<div><dt>Bravo team</dt><dd>Creative direction<br>Design · Motion<br>Development</dd></div>" +
-        '<div><dt>Venue</dt><dd>' + esc(p.venue) + "</dd></div></dl></section>";
+      html += creditsBlock(p);
 
-      var others = P.filter(function (o) { return o !== p; });
-      var start = P.indexOf(p);
-      var rel = []; for (var k = 0; k < others.length; k++) rel.push(others[(start + k) % others.length]);
-      html += '<section class="related"><div class="related-head"><span class="label">Related projects</span><span class="label">Drag / swipe →</span></div><div class="rail" id="rail">' +
-        rel.map(function (o) {
-          var im = o.imgs[0];
-          for (var j = 0; j < o.imgs.length; j++) if (ratio(o.imgs[j]) < 1) { im = o.imgs[j]; break; }
-          return '<a class="card" href="project.html#' + o.slug + '"><div style="position:relative"><span class="pill">Project ' + num(idx(o)) + "</span>" +
-            '<figure class="frame"><img src="' + IMG + im[0] + '.jpg" alt="" loading="lazy"></figure></div><div class="card-meta"><span class="card-title">' + esc(o.title) + '</span><span class="card-sub">' + esc(o.year) + "</span></div></a>";
-        }).join("") + "</div></section>";
+      html += relatedBlock(p);
 
       $("#project").innerHTML = html;
       scrollTo(0, 0);
