@@ -94,7 +94,7 @@
   header.innerHTML = '<div class="wrap"><a class="logo" href="index.html" aria-label="Bravo, accueil"><span class="logo-lockup"></span></a>' +
     '<nav class="nav" aria-label="Navigation principale">' + NAV.map(function (n) {
       return '<a class="nav-' + n[2] + '" href="' + n[0] + '"' + (page === n[2] || (page === "project" && n[2] === "projects") ? ' aria-current="page"' : "") + ">" + n[1] + "</a>";
-    }).join("") + '<button class="hdr-sound" type="button" id="hdr-sound" hidden aria-pressed="false" aria-label="Sound"><span class="ico-on">' + SPK_ON + '</span><span class="ico-off">' + SPK_OFF + '</span></button>' +
+    }).join("") + '<button class="hdr-sound" type="button" id="hdr-sound" aria-pressed="false" aria-label="Sound"><span class="ico-on">' + SPK_ON + '</span><span class="ico-off">' + SPK_OFF + '</span></button>' +
     '<button class="theme-toggle" type="button" aria-label="Basculer thème clair / sombre"></button></nav></div>';
   document.body.insertBefore(header, document.body.firstChild);
 
@@ -141,11 +141,7 @@
       '<div class="card-sub">' + esc(eventOf(p)) + " · " + esc(p.sector === "Festival" ? p.client : (cred(p, "artists")[0] || p.client)) + "</div></a>";
   }
 
-  var GATE = '<div class="gate" id="gate"><div class="gate-card">' +
-    '<div class="gate-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
-    '<p class="gate-text">This project is designed<br>to be experienced with music.</p>' +
-    '<button class="btn" type="button" id="enter">Enter with sound</button>' +
-    '<button class="gate-quiet" type="button" id="enter-quiet">or continue without sound</button></div></div>';
+  var GATE = ""; /* sound is offered once per visitor by a small prompt, not over the hero (see wireSound) */
   function cellOf(im) { return '<div class="cell" style="flex:' + ratio(im).toFixed(4) + '">' + frame(im) + "</div>"; }
   function statementCell(text, plain) { return '<div class="cell statement' + (plain ? " plain" : "") + '" style="flex:.9"><p>' + esc(text) + "</p></div>"; }
   function textCell(text) { return '<div class="cell copy" style="flex:1.1"><p>' + esc(text) + "</p></div>"; }
@@ -432,7 +428,7 @@
   if (page === "journal") {
     var entries = P.map(function (p) { return { p: p, d: DATES[p.slug] }; }).filter(function (e) { return e.d; })
       .sort(function (a, b) { return a.d[0] < b.d[0] ? 1 : -1; });
-    var today = "2026-11-25";
+    var nd = new Date(), today = nd.getFullYear() + "-" + num(nd.getMonth() + 1) + "-" + num(nd.getDate());
     $("#journal").innerHTML = entries.map(function (e) {
       var d = e.d[0].split("-"), upcoming = e.d[0] > today;
       var img = e.p.imgs[0];
@@ -465,18 +461,35 @@
       if (audioCtx) { audioCtx.resume && audioCtx.resume(); gainNode.gain.setTargetAtTime(on ? 0.18 : 0, audioCtx.currentTime, 0.4); }
     } catch (e) {}
   }
-  function wireGate() {
-    var gate = $("#gate"); if (!gate) return;
-    if (soundReady) { gate.classList.add("is-open"); return; } /* already entered once: don't ask again on the next project */
-    function open(withSound) { soundReady = true; gate.classList.add("is-open"); setSound(withSound); }
-    $("#enter").addEventListener("click", function () { open(true); });
-    $("#enter-quiet").addEventListener("click", function () { open(false); });
-    if (!wireGate.hdr) {
-      wireGate.hdr = true;
-      $("#hdr-sound").addEventListener("click", function () { soundReady = true; var g = $("#gate"); if (g) g.classList.add("is-open"); setSound(!soundOn); });
+  /* Sound: one small prompt per visitor (bottom corner), the answer is remembered;
+     afterwards only the speaker in the header. Browsers need a gesture before audio,
+     so a remembered "on" resumes at the visitor's first click or key press. */
+  function pref(v) { try { if (v === undefined) return localStorage.getItem("bravo-sound"); localStorage.setItem("bravo-sound", v); } catch (e) {} return null; }
+  function wireGate() {}
+  function wireSound() {
+    var hb = $("#hdr-sound");
+    hb.addEventListener("click", function () { setSound(!soundOn); pref(soundOn ? "on" : "off"); var t = $(".sound-prompt"); if (t) t.remove(); });
+    var p = pref();
+    if (p === "on") {
+      hb.classList.add("is-on"); hb.setAttribute("aria-pressed", "true");
+      var resume = function (e) { if (e.target.closest && e.target.closest("#hdr-sound")) return; removeEventListener("pointerdown", resume, true); removeEventListener("keydown", resume, true); setSound(true); };
+      addEventListener("pointerdown", resume, true); addEventListener("keydown", resume, true);
+      return;
     }
+    if (p === "off") return;
+    var t = document.createElement("div");
+    t.className = "sound-prompt"; t.setAttribute("role", "dialog"); t.setAttribute("aria-label", "Sound");
+    t.innerHTML = '<div class="gate-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p>BRAVO designs for music.<br>Browse with sound?</p>' +
+      '<button class="btn" type="button" data-s="on">Play</button><button class="sp-no" type="button" data-s="off">No thanks</button>';
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add("in"); }, 1200);
+    t.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-s]"); if (!b) return;
+      var on = b.getAttribute("data-s") === "on"; pref(on ? "on" : "off"); setSound(on);
+      t.classList.remove("in"); setTimeout(function () { t.remove(); }, 400);
+    });
   }
-
+  wireSound();
 
   function wireRail() {
     var rail = $("#rail"); if (!rail) return;

@@ -730,3 +730,18 @@ body::before {
 .did li { font-size: clamp(16px, 1.6vw, 19px); font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
 .did li::before { content: "→ "; color: var(--accent); }
 .home-intro .lede { max-width: 62ch; }
+
+/* sound prompt: once per visitor, bottom-left, never over the hero */
+.sound-prompt {
+  position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 70;
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "eq txt" "eq btns"; gap: 8px 14px; align-items: center;
+  max-width: 320px; padding: 14px 16px; border-radius: 10px; background: var(--bg); color: var(--fg); border: 1px solid var(--fg);
+  box-shadow: 0 18px 40px -22px rgba(0,0,0,.45);
+  opacity: 0; transform: translateY(12px); transition: opacity .4s var(--ease), transform .4s var(--ease); pointer-events: none;
+}
+.sound-prompt.in { opacity: 1; transform: none; pointer-events: auto; }
+.sound-prompt .gate-eq { grid-area: eq; height: 26px; }
+.sound-prompt p { grid-area: txt; margin: 0; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.sound-prompt .btn { grid-area: btns; justify-self: start; font-size: 11px; padding: 6px 16px; }
+.sound-prompt .sp-no { grid-area: btns; justify-self: start; margin-left: 84px; font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .sound-prompt { transition: none; } }
