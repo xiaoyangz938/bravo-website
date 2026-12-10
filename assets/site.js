@@ -98,6 +98,19 @@
     '<button class="theme-toggle" type="button" aria-label="Basculer thème clair / sombre"></button></nav></div>';
   document.body.insertBefore(header, document.body.firstChild);
 
+  /* back button on every page except home: previous page if it was on this site, otherwise the parent page */
+  if (page !== "home") {
+    var parent = page === "project" ? "projects.html" : "index.html";
+    var logo = header.querySelector(".logo"), left = document.createElement("div");
+    left.className = "hdr-left"; logo.parentNode.insertBefore(left, logo); left.appendChild(logo);
+    left.insertAdjacentHTML("beforeend", '<a class="back" href="' + parent + '" aria-label="Back to the previous page"><span aria-hidden="true">←</span> Back</a>');
+    left.querySelector(".back").addEventListener("click", function (e) {
+      var internal = false;
+      try { internal = document.referrer && new URL(document.referrer).origin === location.origin; } catch (er) {}
+      if (internal && history.length > 1) { e.preventDefault(); e.stopPropagation(); history.back(); }
+    }, true);
+  }
+
   var footer = document.createElement("footer");
   footer.className = "site-footer";
   footer.innerHTML = '<div class="wrap"><div class="foot-word" role="img" aria-label="Bravo"></div>' +
@@ -138,7 +151,7 @@
       '<div style="position:relative">' + (opts.pill ? '<span class="pill">' + TIERS[tierOf(p)] + " " + num(idx(p)) + "</span>" : "") +
       frame(img, "", opts.eager).replace("zoomable", "") + "</div>" +
       '<div class="card-meta"><span class="card-title">' + esc(p.title) + '</span><span class="card-sub">' + esc(p.year) + "</span></div>" +
-      '<div class="card-sub">' + esc(eventOf(p)) + " · " + esc(p.sector === "Festival" ? p.client : (cred(p, "artists")[0] || p.client)) + "</div></a>";
+      '<div class="card-sub card-tags"><span>' + esc(eventOf(p)) + "</span><span>" + esc(p.sector === "Festival" ? p.client : (cred(p, "artists")[0] || p.client)) + "</span></div></a>";
   }
 
   var GATE = ""; /* sound is offered once per visitor by a small prompt, not over the hero (see wireSound) */
@@ -188,7 +201,7 @@
     out.push('<section class="credits"><span class="label">Credits</span><dl class="credits-grid">' +
       "<div><dt>Clients</dt><dd>" + works.map(function (p) { return esc(p.client) + " (" + esc(p.year) + ")"; }).join("<br>") + "</dd></div>" +
       "<div><dt>Sector / Discipline</dt><dd>Salon international<br>Festival de musique<br>Identité, affiche, signalétique</dd></div>" +
-      "<div><dt>Bravo team</dt><dd>Creative direction<br>Design · Motion<br>Development</dd></div>" +
+      "<div><dt>Bravo team</dt><dd>Creative direction<br>Design, Motion<br>Development</dd></div>" +
       "<div><dt>Venues</dt><dd>" + venues.map(esc).join("<br>") + "</dd></div></dl></section>");
     var rel = P.filter(function (p) { return works.indexOf(p) < 0; });
     out.push('<section class="related"><div class="related-head"><span class="label">More projects</span><span class="label">Drag / swipe →</span></div><div class="rail" id="rail">' +
@@ -272,7 +285,7 @@
       } else {
         out.className = "list";
         out.innerHTML = list.map(function (p) {
-          return '<a class="list-row" href="project.html#' + p.slug + '" data-peek="' + IMG + p.imgs[0][0] + '.jpg"><span class="t">' + esc(p.title) + '</span><span class="s">' + esc(p.sub) + '</span><span class="d">' + esc(eventOf(p) + " · " + TIERS[tierOf(p)]) + '</span><span class="y">' + esc(p.year) + "</span></a>";
+          return '<a class="list-row" href="project.html#' + p.slug + '" data-peek="' + IMG + p.imgs[0][0] + '.jpg"><span class="t">' + esc(p.title) + '</span><span class="s">' + esc(p.sub) + '</span><span class="d">' + esc(eventOf(p) + ", " + TIERS[tierOf(p)].toLowerCase()) + '</span><span class="y">' + esc(p.year) + "</span></a>";
         }).join("");
       }
     }
@@ -334,7 +347,7 @@
       return html;
     }
     function introBlock(p) {
-      return '<section class="intro"><span class="label">' + TIERS[tierOf(p)] + " · " + num(idx(p)) + " / " + num(P.length) + '</span><h1 class="h1">' + esc(p.title) + '</h1><p class="lede"><strong>' + esc(p.sub) + '</strong></p><p class="lede">' + esc(p.intro) + '</p><div class="facts">' +
+      return '<section class="intro"><span class="label">' + TIERS[tierOf(p)] + " " + num(idx(p)) + " / " + num(P.length) + '</span><h1 class="h1">' + esc(p.title) + '</h1><p class="lede"><strong>' + esc(p.sub) + '</strong></p><p class="lede">' + esc(p.intro) + '</p><div class="facts">' +
         [[eventOf(p), "event"], [p.city], [p.year, "year"]].filter(function (f) { return f[0]; }).map(function (f) {
           return f[1] ? '<a class="pill" href="' + filterHref(f[1], f[0]) + '">' + esc(f[0]) + "</a>" : '<span class="pill">' + esc(f[0]) + "</span>";
         }).join("") + "</div></section>";
@@ -352,7 +365,7 @@
       var target = 2.4, last = rows[rows.length - 1], lastSum = last.reduce(function (a, im) { return a + ratio(im); }, 0);
       if (rows.length > 1 && lastSum < target * .75) last.pad = target - lastSum;
       var html = introBlock(p) + contribution(p) +
-        '<section class="formats"><div class="contrib-head"><span class="label">Formats delivered</span><span class="label">' + formatsOf(p).length + " formats · " + p.imgs.length + " visuals</span></div>" +
+        '<section class="formats"><div class="contrib-head"><span class="label">Formats delivered</span><span class="label">' + formatsOf(p).length + " formats, " + p.imgs.length + " visuals</span></div>" +
         '<div class="case">' + rows.map(function (r) {
           return '<div class="reveal row' + (r.length === 1 && !r.pad ? " full" : "") + '">' + r.map(function (im) { return '<div class="cell" style="flex:' + ratio(im).toFixed(4) + '">' + frame(im) + "</div>"; }).join("") +
             (r.pad ? '<div class="cell" style="flex:' + r.pad.toFixed(4) + '" aria-hidden="true"></div>' : "") + "</div>";
@@ -520,7 +533,7 @@
   document.addEventListener("click", function (e) {
     var f = e.target.closest(".zoomable"); if (!f || f.closest("a")) return;
     var lb = document.createElement("figure"); lb.className = "lightbox";
-    lb.innerHTML = '<div><img src="' + f.getAttribute("data-full") + '" alt=""><figcaption>' + esc(f.getAttribute("data-cap") || "") + " · Esc to close</figcaption></div>";
+    lb.innerHTML = '<div><img src="' + f.getAttribute("data-full") + '" alt=""><figcaption>' + esc(f.getAttribute("data-cap") || "") + '<span class="lb-esc">Esc to close</span></figcaption></div>';
     document.body.appendChild(lb);
     function close() { lb.remove(); removeEventListener("keydown", key); }
     function key(ev) { if (ev.key === "Escape") close(); }

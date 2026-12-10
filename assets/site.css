@@ -745,3 +745,20 @@ body::before {
 .sound-prompt .btn { grid-area: btns; justify-self: start; font-size: 11px; padding: 6px 16px; }
 .sound-prompt .sp-no { grid-area: btns; justify-self: start; margin-left: 84px; font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .sound-prompt { transition: none; } }
+
+/* back button (all pages except home) */
+.hdr-left { display: flex; align-items: center; gap: 18px; }
+@media (max-width: 560px) { .hdr-left { gap: 10px; } .back { padding: 5px 10px; font-size: 12px; } }
+.back { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 14px 6px 12px; border: 1px solid var(--line); border-radius: 99px; transition: border-color .2s, color .2s; }
+.back:hover { border-color: var(--accent); color: var(--accent); }
+.back span { transition: transform .25s var(--ease); }
+.back:hover span { transform: translateX(-3px); }
+/* card meta: two tags separated by space, no dot */
+.card-tags { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.lb-esc { margin-left: 14px; opacity: .7; }
+@media (max-width: 560px) {
+  .back { font-size: 0; gap: 0; width: 32px; height: 32px; padding: 0; justify-content: center; }
+  .back span { font-size: 15px; }
+  .site-header .nav { gap: 12px; }
+  .site-header .logo-lockup { width: 64px; }
+}
